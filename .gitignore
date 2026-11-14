@@ -1,0 +1,11 @@
+# captured and generated data stays out of git; only small fixtures and the committed report go in
+data/
+*.parquet
+*.zst
+.env
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
