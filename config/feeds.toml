@@ -1,7 +1,11 @@
 # Endpoints and channel names are from SPEC.md and are verified against live docs in Phase 1.
 # Symbols are canonical BASE-QUOTE; each venue module maps them to its own format.
-# Phase 1 extends this to the ~10 USD pairs listed on all three venues.
-symbols = ["BTC-USD", "ETH-USD", "SOL-USD"]
+# The 10 USD pairs online on all three venues on 2026-11-14 with the most Binance.US activity
+# (see docs/decisions.md). BTC, ETH and SOL are the headline symbols in the report.
+symbols = [
+    "BTC-USD", "ETH-USD", "SOL-USD", "XRP-USD", "ADA-USD",
+    "DOGE-USD", "LINK-USD", "SUI-USD", "XLM-USD", "AVAX-USD",
+]
 
 [venues.coinbase]
 url = "wss://ws-feed.exchange.coinbase.com"
@@ -12,6 +16,8 @@ bbo_channel = "ticker"
 url = "wss://ws.kraken.com/v2"
 trades_channel = "trade"
 bbo_channel = "ticker"
+# "bbo" publishes when the best price levels change; the default ("trades") only on trades.
+ticker_event_trigger = "bbo"
 book_channel = "book"
 book_depth = 10
 book_symbols = ["BTC-USD", "ETH-USD", "SOL-USD"]
