@@ -77,3 +77,14 @@ Consequences for the design:
 ## 2026-11-14: Clocks and data volume
 - `time.time_ns()` has microsecond resolution on macOS (the last 3 digits are always 0); Linux gives full nanoseconds. The int64 ns schema is unchanged.
 - Raw capture is 13.0 GB/day uncompressed and 0.98 GB/day with zstd level 3 (8-15x). 17 days of raw data is about 17 GB, which fits a 50 GB droplet with Parquet beside it.
+
+## 2026-11-14: Kraken BBO from the book, not the ticker
+- **Decision:** subscribe to Kraken `book` at depth 10 for all 10 pairs and take BBO from the top level. Drop `ticker`. Subscribe to `instrument` for checksum precisions.
+- **Alternatives:** `ticker` with `event_trigger=bbo` for all pairs plus `book` for BTC/ETH/SOL only.
+- **Why:** ticker timestamps went backwards in 11.7% of updates (up to 27 s), while book timestamps never did, and every book update can be verified against Kraken's CRC32. The checksum metric now covers all 10 pairs.
+
+## 2026-11-14: Coinbase BBO stays on `ticker`
+- **Decision:** keep `ticker`, labeled "BBO at trade time" in the schema docs and the report.
+- **Alternatives:** public `level2_batch` (50 ms batches) with a locally built book.
+- **Why:** a second book build with no checksum to verify it doubles the L2 scope for little resume value. Consequence: Coinbase stale-quote alerts mean "no trades" rather than "no quote changes", and crossed-book checks only sample at trade time.
+- Verified with a 3-minute capture on the final subscription: all 30 Kraken subscribes succeeded, 110,851 of 110,851 book checksums matched across all 10 pairs, 0 book timestamp regressions. Combined rate about 720 msgs/s (Kraken 620, Coinbase 77, Binance.US 25), so about 62M messages and 1.7 GB of zstd raw log per day. 17 days is about 29 GB, still inside a 50 GB droplet; Checkpoint 1.5 re-checks this on the VM.

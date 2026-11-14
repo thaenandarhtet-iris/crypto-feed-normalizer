@@ -33,7 +33,7 @@ def test_kraken_fixture_has_book_snapshot_updates_instrument_and_an_error():
     msgs = messages("kraken")
     kinds = {(m.get("channel"), m.get("type")) for m in msgs}
     assert {("book", "snapshot"), ("book", "update"), ("instrument", "snapshot")} <= kinds
-    assert {("trade", "update"), ("ticker", "update"), ("heartbeat", None)} <= kinds
+    assert {("trade", "update"), ("heartbeat", None)} <= kinds
     assert any(m.get("success") is False for m in msgs)
 
 
