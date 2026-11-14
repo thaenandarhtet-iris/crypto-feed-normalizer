@@ -88,3 +88,32 @@ Consequences for the design:
 - **Alternatives:** public `level2_batch` (50 ms batches) with a locally built book.
 - **Why:** a second book build with no checksum to verify it doubles the L2 scope for little resume value. Consequence: Coinbase stale-quote alerts mean "no trades" rather than "no quote changes", and crossed-book checks only sample at trade time.
 - Verified with a 3-minute capture on the final subscription: all 30 Kraken subscribes succeeded, 110,851 of 110,851 book checksums matched across all 10 pairs, 0 book timestamp regressions. Combined rate about 720 msgs/s (Kraken 620, Coinbase 77, Binance.US 25), so about 62M messages and 1.7 GB of zstd raw log per day. 17 days is about 29 GB, still inside a 50 GB droplet; Checkpoint 1.5 re-checks this on the VM.
+
+## 2026-11-14: Raw log durability: one zstd frame per second, new file per process
+- **Decision:** the raw writer ends a zstd frame (with a content checksum) and fsyncs every second, rotates hourly by `recv_ts` in UTC, and never appends to an existing file. The reader keeps every complete line before a bad final frame and logs a warning with the file name.
+- **Alternatives:** one zstd stream per hour (a crash corrupts the whole open hour); one small file per minute renamed into place (up to 60 s lost on a crash, and many tiny files).
+- **Why:** a hard kill loses at most one second, and the bound is testable. Frame overhead at 1 s is small (~700 messages per frame). Phase 4's kill -9 benchmark measures the real loss.
+
+## 2026-11-14: Reconnect backoff uses equal jitter
+- **Decision:** delay = step/2 + u·step/2 with step = min(cap, base·2^(n-1)); reset to attempt 1 after a connection lasts 5 minutes.
+- **Alternatives:** full jitter (u·step), no jitter.
+- **Why:** full jitter can retry instantly against a venue that just dropped everyone; no jitter retries all venues in lockstep after a local network blip.
+
+## 2026-11-14: Silence timeout per venue
+- **Decision:** reconnect after 30 s with no message on Coinbase and Kraken, 120 s on Binance.US.
+- **Alternatives:** one global value; no app-level timeout (rely on protocol pings).
+- **Why:** protocol pings catch dead TCP but not a feed that stops on an open socket. Coinbase and Kraken heartbeat every second (Phase 1 max gap 1.0 s); Binance.US has no heartbeat and reached 2.9 s in a busy hour.
+
+## 2026-11-14: Stats rows are JSON lines until Phase 3
+- **Decision:** capture-only stats go to `stats/date=/<start_ts>.jsonl`, one row per venue per 60 s, each with the git SHA, NTP offset and disk use. The interval is measured, not assumed.
+- **Alternatives:** write the Parquet stats table now.
+- **Why:** the Parquet writer is Phase 3; JSON lines are enough for `feednorm status` and the health check, and Phase 3 can load them.
+
+## 2026-11-14: Deploy by rsync and a build on the droplet
+- **Decision:** `make deploy` rsyncs the working tree (never `data/`, `.env` or `.git`) and runs `docker compose up -d --build` on the droplet, with the laptop's git SHA (plus `-dirty`) as a build arg. The container runs as uid 1000, not root.
+- **Alternatives:** push to GitHub and clone on the droplet; push an image to a registry.
+- **Why:** the run must start before the GitHub repo exists, and a registry is one more account for no benefit at this scale.
+
+## 2026-11-14: Phase 1.5 smoke results
+- Laptop, 60 s live (19:00 UTC): Coinbase 104, Kraken 910, Binance.US 42 msgs/s. Rotated across the 19:00 hour boundary; all three raw logs read back cleanly and end with a `shutdown` event.
+- Same image in Docker: exit code 0 on `docker stop`, shutdown under 1 s after capping the websockets close handshake at 2 s (the 10 s default was waiting on the venues). The Docker Desktop VM clock was 22 ms off, a reminder of why the offset is logged.

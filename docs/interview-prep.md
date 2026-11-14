@@ -23,3 +23,14 @@ Not the book. I parsed numbers with `Decimal` and built the checksum string with
 
 **Q: Kraken's ticker timestamps go backwards in about 12% of updates. What do you do with that?**
 First, measure it: median regression 1.2 ms, but p99 2.7 s and max 27 s, and nearly all regressed messages carry a changed BBO, so they aren't stale duplicates. The `book` channel had zero regressions and is checksummed, so it's the more trustworthy BBO source. Either way, an out-of-order check on that ticker would fire constantly, so the check has to be per stream, based on what each stream actually guarantees.
+
+## Phase 1.5: Capture-only deploy
+
+**Q: Your process gets `kill -9`'d mid-write. What do you lose, and how do you know?**
+At most one second of raw messages. The writer ends a zstd frame and fsyncs every second, and each frame has a checksum. The reader keeps every complete line before a cut frame and logs which file ended badly. A restart always opens a new file, so a damaged tail is always at the end of a file. There's a test that copies the file mid-run, the way a crash would leave it, and checks that exactly the flushed lines survive.
+
+**Q: Why a silence timeout when WebSockets already has pings?**
+Pings prove the TCP connection is alive, not that the feed is. A venue can keep answering pings while it has stopped sending data on that subscription. Coinbase and Kraken send heartbeats every second, so 30 s of nothing means something is wrong; Binance.US has no heartbeat and gaps up to about 3 s, so it gets 120 s. Each timeout and reconnect is logged as an event, so it shows up in the anomaly table later instead of as a silent hole.
+
+**Q: How would you know the run died at 2 a.m. on day 3?**
+A dead-man's switch: the service pings healthchecks.io every 5 minutes, or pings `/fail` with the reason if a venue has been silent for 5 minutes or the disk is 80% full. If the process, the container or the VM dies, the pings just stop, and healthchecks.io emails me after a 10-minute grace period. The alert doesn't depend on the broken thing being able to report itself.

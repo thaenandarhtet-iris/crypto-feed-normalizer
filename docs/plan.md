@@ -85,13 +85,13 @@ Every `{slot}` is filled by `bench/render_readme.py` output from `bench/results/
 
 ### Phase 1.5: Capture-only deploy (~2 h)
 Pulls the connector and raw log forward from Phases 2-3.
-- [ ] `backoff.py` schedule as a pure function with tests (base 1 s, cap 60 s, jitter, reset after 5 min healthy)
-- [ ] `connector.py`: connect, subscribe, read loop, venue heartbeats, reconnect; `recv_ts` taken right after the socket read
-- [ ] `rawlog.py`: zstd JSONL, partitioned `raw/venue=/date=/hour=/`, each line holds `recv_ts` and the raw message; hourly file rotation
-- [ ] Stats row every 60 s with git SHA, message counts, last message age, NTP offset (hourly)
-- [ ] healthchecks.io ping every 5 min, plus disk above 80% alert
-- [ ] `Dockerfile`, `docker-compose.yml` (`restart: unless-stopped`, mounted data volume)
-- [ ] `docs/deploy.md`: DigitalOcean NYC droplet (Basic 2 GB, paid from Student Pack credit), chrony on time.google.com, firewall to ssh only, `make status`
+- [x] `backoff.py` schedule as a pure function with tests (base 1 s, cap 60 s, jitter, reset after 5 min healthy)
+- [x] `connector.py`: connect, subscribe, read loop, venue heartbeats, reconnect; `recv_ts` taken right after the socket read
+- [x] `rawlog.py`: zstd JSONL, partitioned `raw/venue=/date=/hour=/`, each line holds `recv_ts` and the raw message; hourly file rotation
+- [x] Stats row every 60 s with git SHA, message counts, last message age, NTP offset (hourly)
+- [x] healthchecks.io ping every 5 min, plus disk above 80% alert
+- [x] `Dockerfile`, `docker-compose.yml` (`restart: unless-stopped`, mounted data volume)
+- [x] `docs/deploy.md`: DigitalOcean NYC droplet (Basic 2 GB, paid from Student Pack credit), chrony on time.google.com, firewall to ssh only, `make status`
 - [ ] You create the droplet and start capture; confirm the first hour of raw files on the VM
 - **CHECKPOINT 1.5:** capture running, `make status` output, 3 interview Q&As
 
