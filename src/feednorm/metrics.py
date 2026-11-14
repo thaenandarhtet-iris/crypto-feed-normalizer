@@ -160,4 +160,4 @@ async def ntp_offset_ms(server: str) -> float | None:
         log.warning("NTP query to %s failed: %s", server, e)
         return None
     # ntplib's offset is server minus local.
-    return -resp.offset * 1000
+    return round(-resp.offset * 1000, 3)

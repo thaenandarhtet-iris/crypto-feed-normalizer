@@ -1,0 +1,50 @@
+import asyncio
+import logging
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from feednorm.config import DEFAULT_PATH, load_config
+from feednorm.metrics import disk_used_pct, read_latest_rows
+
+app = typer.Typer(add_completion=False, no_args_is_help=True)
+
+ConfigOpt = Annotated[Path, typer.Option(help="feeds.toml")]
+DataOpt = Annotated[Path, typer.Option(help="Data root")]
+
+
+@app.command()
+def run(config: ConfigOpt = DEFAULT_PATH, data: DataOpt = Path("data")):
+    """Connect to every venue and record raw messages until SIGINT/SIGTERM."""
+    from feednorm.service import run_service
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    logging.Formatter.converter = time.gmtime
+    asyncio.run(run_service(load_config(config), data))
+
+
+@app.command()
+def status(data: DataOpt = Path("data")):
+    """Latest stats row per venue, raw bytes captured today and disk use."""
+    rows = read_latest_rows(data)
+    if not rows:
+        typer.echo(f"no stats rows under {data}/stats yet")
+        raise typer.Exit(1)
+    now = time.time_ns()
+    typer.echo(f"git {rows[0]['git_sha']}, ntp offset {rows[0]['ntp_offset_ms']} ms")
+    typer.echo(
+        f"{'venue':<10} {'row age':>8} {'msgs/s':>8} {'total':>12} {'last msg':>9} {'reconn':>6}"
+    )
+    for r in sorted(rows, key=lambda r: r["venue"]):
+        row_age = (now - r["ts"]) / 1e9
+        last = "never" if r["last_msg_age_s"] is None else f"{r['last_msg_age_s']:.1f}s"
+        typer.echo(
+            f"{r['venue']:<10} {row_age:>7.0f}s {r['msgs_per_s']:>8.1f} {r['total_msgs']:>12,} "
+            f"{last:>9} {r['reconnects']:>6}"
+        )
+    today = f"date={datetime.now(UTC):%Y-%m-%d}"
+    raw_bytes = sum(p.stat().st_size for p in (data / "raw").glob(f"venue=*/{today}/*/*"))
+    typer.echo(f"raw today: {raw_bytes / 1e9:.2f} GB, disk used: {disk_used_pct(data):.1f}%")

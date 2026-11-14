@@ -40,7 +40,10 @@ async def run_venue(
     while True:
         connected_at = None
         try:
-            async with websockets.connect(url, max_size=2**24, open_timeout=10) as ws:
+            # close_timeout: on shutdown, don't wait the default 10 s for a venue's close reply.
+            async with websockets.connect(
+                url, max_size=2**24, open_timeout=10, close_timeout=2
+            ) as ws:
                 connected_at = time.monotonic()
                 sink.event(venue, time.time_ns(), "connected", url=url, attempt=attempt)
                 for msg in subscribe:
