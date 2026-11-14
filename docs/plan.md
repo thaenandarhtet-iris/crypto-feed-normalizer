@@ -64,13 +64,13 @@ Every `{slot}` is filled by `bench/render_readme.py` output from `bench/results/
 ## Phases
 
 ### Phase 0: Scaffold (~1 h)
-- [ ] `git init`, `.gitignore` (data/, .env, *.parquet, *.zst)
-- [ ] `pyproject.toml` with uv, Python 3.12 pinned, dependencies from SPEC section 4, `uv.lock`
-- [ ] ruff, pytest, pytest-asyncio configured; one trivial test
-- [ ] `Makefile` targets: setup, run, replay, report, test, bench, status
-- [ ] `config/feeds.toml` skeleton (venues, symbols, batch sizes, thresholds)
-- [ ] `.github/workflows/ci.yml` (uv sync, ruff check, pytest, uv cache)
-- [ ] `docs/decisions.md` and `docs/interview-prep.md` started
+- [x] `git init`, `.gitignore` (data/, .env, *.parquet, *.zst)
+- [x] `pyproject.toml` with uv, Python 3.12 pinned, dependencies from SPEC section 4, `uv.lock`
+- [x] ruff, pytest, pytest-asyncio configured; one trivial test
+- [x] `Makefile` targets setup, lint, test (run, replay, report, bench, status added with their commands; see decisions.md)
+- [x] `config/feeds.toml` skeleton (venues, symbols, batch sizes, thresholds)
+- [x] `.github/workflows/ci.yml` (uv sync, ruff check, pytest, uv cache)
+- [x] `docs/decisions.md` and `docs/interview-prep.md` started
 - **CHECKPOINT 0:** tests and ruff green locally, 3 interview Q&As
 
 ### Phase 1: Venue discovery and capture (~3 h)
