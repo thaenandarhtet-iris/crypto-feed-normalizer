@@ -58,3 +58,8 @@ SOL-USD = 30.0
 stats_interval_s = 60
 ntp_interval_s = 3600
 ntp_server = "time.google.com"
+flush_interval_s = 1.0
+healthcheck_interval_s = 300
+# Above every connector silence timeout, so an alert means reconnecting has not helped.
+health_max_msg_age_s = 300
+disk_alert_pct = 80
