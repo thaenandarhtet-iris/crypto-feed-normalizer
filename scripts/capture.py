@@ -18,11 +18,6 @@ from feednorm.venues import VENUES
 
 log = logging.getLogger("capture")
 
-# The instrument channel reports price and qty precision per pair, which the book checksum
-# needs. Captured here so Phase 2 can decide whether production must subscribe to it.
-KRAKEN_INSTRUMENT = {"method": "subscribe", "params": {"channel": "instrument"}}
-
-
 def line(recv_ts: int, **fields) -> bytes:
     return orjson.dumps({"recv_ts": recv_ts, **fields}) + b"\n"
 
@@ -60,8 +55,6 @@ async def main(minutes: float, out_dir: Path):
     for name, module in VENUES.items():
         venue_cfg = cfg["venues"][name]
         subs = module.subscribe_messages(venue_cfg, cfg["symbols"])
-        if name == "kraken":
-            subs.append(KRAKEN_INSTRUMENT)
         out = out_dir / f"{name}.jsonl"
         tasks.append(capture_venue(name, venue_cfg["url"], subs, deadline, out))
     await asyncio.gather(*tasks)

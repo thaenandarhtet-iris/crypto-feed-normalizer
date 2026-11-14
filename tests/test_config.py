@@ -17,9 +17,8 @@ def test_every_configured_venue_has_a_module_endpoint_and_both_channels():
         assert venue["trades_channel"] and venue["bbo_channel"], name
 
 
-def test_book_and_stale_symbols_are_subscribed_symbols():
+def test_stale_thresholds_are_for_subscribed_symbols():
     config = load_config()
     symbols = set(config["symbols"])
-    assert set(config["venues"]["kraken"]["book_symbols"]) <= symbols
     stale = {k for k in config["quality"]["stale_quote_s"] if k != "default"}
     assert stale <= symbols

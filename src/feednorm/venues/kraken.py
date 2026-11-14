@@ -9,6 +9,9 @@ def venue_symbol(symbol: str) -> str:
 def subscribe_messages(venue_cfg: dict, symbols: list[str]) -> list[dict]:
     pairs = [venue_symbol(s) for s in symbols]
     return [
+        # Sent first because book checksums need pair precisions; arrival order is not guaranteed,
+        # so the book must still hold checksum checks until the instrument snapshot is in.
+        {"method": "subscribe", "params": {"channel": venue_cfg["instrument_channel"]}},
         {
             "method": "subscribe",
             "params": {"channel": venue_cfg["trades_channel"], "symbol": pairs},
@@ -18,14 +21,6 @@ def subscribe_messages(venue_cfg: dict, symbols: list[str]) -> list[dict]:
             "params": {
                 "channel": venue_cfg["bbo_channel"],
                 "symbol": pairs,
-                "event_trigger": venue_cfg["ticker_event_trigger"],
-            },
-        },
-        {
-            "method": "subscribe",
-            "params": {
-                "channel": venue_cfg["book_channel"],
-                "symbol": [venue_symbol(s) for s in venue_cfg["book_symbols"]],
                 "depth": venue_cfg["book_depth"],
             },
         },

@@ -10,17 +10,17 @@ symbols = [
 [venues.coinbase]
 url = "wss://ws-feed.exchange.coinbase.com"
 trades_channel = "matches"
+# Fires once per match, so this is the BBO at trade time, not on every quote change.
 bbo_channel = "ticker"
 
 [venues.kraken]
 url = "wss://ws.kraken.com/v2"
 trades_channel = "trade"
-bbo_channel = "ticker"
-# "bbo" publishes when the best price levels change; the default ("trades") only on trades.
-ticker_event_trigger = "bbo"
-book_channel = "book"
+# BBO comes from the top of the checksummed book; the ticker's timestamps are not monotonic.
+bbo_channel = "book"
 book_depth = 10
-book_symbols = ["BTC-USD", "ETH-USD", "SOL-USD"]
+# Price and qty precision per pair, needed to format the book checksum string.
+instrument_channel = "instrument"
 
 [venues.binanceus]
 url = "wss://stream.binance.us:9443/stream"
