@@ -26,11 +26,17 @@ instrument_channel = "instrument"
 url = "wss://stream.binance.us:9443/stream"
 trades_channel = "trade"
 bbo_channel = "bookTicker"
+# No heartbeat messages; longest Phase 1 gap was 2.9 s in a busy hour, and nights are quieter.
+silence_timeout_s = 120.0
 
 [reconnect]
 base_s = 1.0
 cap_s = 60.0
 healthy_reset_s = 300.0
+# No message for this long means the socket is open but the feed has stopped (dead TCP is
+# caught earlier by protocol pings). Coinbase and Kraken heartbeat every second, so the longest
+# Phase 1 gap was 1.0 s; Binance.US has no heartbeat and overrides this below.
+silence_timeout_s = 30.0
 
 [writer]
 batch_rows = 5000
