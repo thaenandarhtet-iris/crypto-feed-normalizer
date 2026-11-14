@@ -31,3 +31,49 @@ Non-obvious choices, newest last. Format: date, decision, alternatives, why.
 - **Decision:** Phase 0 ships only `setup`, `lint` and `test`. The `feednorm` console script and the `run`/`replay`/`report`/`bench`/`status` targets are added in the phase that builds each command.
 - **Alternatives:** stub every target now.
 - **Why:** a target that points at a command that doesn't exist yet fails, or hides behind a placeholder; neither helps.
+
+## 2026-11-14: Phase 1 venue findings (10-minute capture, all venues, 10 symbols)
+Evidence: `scripts/analyze_capture.py` on a capture from 08:04 to 08:14 UTC, laptop clock 0.8 ms from time.google.com. No disconnects. 449 msgs/s combined.
+
+| | Coinbase Exchange | Kraken v2 | Binance.US |
+|---|---|---|---|
+| Messages/s (10 symbols) | 49 | 367 (198 ticker, 166 book on 3 pairs) | 33 |
+| Trade ID | `trade_id` +1 per product, 0 gaps in 11,684 steps | `trade_id` +1 per pair, 0 gaps in 2,393 steps | `t` +1 per symbol, 0 gaps in 232 steps |
+| Sequence | `sequence` per product jumps on every match (other channels share it); ticker reuses its match's sequence. Unusable for gaps on a subset of channels, as the spec said | none on trade/ticker; book has a checksum instead | bookTicker `u` jumps (book update ID, only top-of-book changes are sent) but never decreases |
+| Exchange timestamp | RFC3339, 6 fractional digits, monotonic per product | RFC3339, 6 digits; trade and book monotonic; **ticker goes backwards in 11.7% of updates** (p50 1.2 ms, p99 2.7 s, max 27 s) | trade `T` and `E` in epoch ms; **bookTicker has no timestamp** |
+| BBO source | `ticker` fires once per match (11,704 vs 11,694), so BBO only refreshes on trades | `ticker` with `event_trigger=bbo` (default is per trade) | `bookTicker` on every top-of-book change |
+| Aggressor side | `side` is the maker side; invert it (5,869 sell / 5,835 buy) | `side` is the taker side | `m` = buyer is maker, so `m=true` means a sell aggressor |
+| Heartbeat | `heartbeat` channel, 1/s per product, max gap 1.25 s; `last_trade_id` matched the last received match all 6,000 times | `heartbeat` about 1/s when quiet, max gap 1.36 s | server ping every 20 s, pong within 1 min (websockets answers automatically) |
+| Subscribe | one message, all channels and products; must arrive within 5 s of connect | one message per channel; one ack per symbol | one `SUBSCRIBE` with a stream list |
+| Observed lag p50/p99 (laptop) | 14 / 193 ms | trade 65 / 201, book 67 / 205, ticker 61 / 1,431 ms | trade 80 / 172 ms |
+| Error message | `{"type":"error","reason":...}` | ack with `success:false` and `error` | `{"error":{"code","msg"},"id"}` |
+
+Consequences for the design:
+- **Trade gap detection** uses trade IDs on all three venues. Coinbase heartbeat `last_trade_id` also catches missed trades on quiet products, where no next trade arrives to reveal the gap.
+- **Out-of-order check** uses exchange timestamps for Coinbase and for Kraken trade/book, and `u` for Binance.US bookTicker.
+- **Lag** is reported for streams with an exchange timestamp only. Binance.US BBO lag can't be measured.
+- **Stale quote** on Coinbase effectively measures trade inactivity, because its ticker only fires on trades.
+
+## 2026-11-14: Symbols
+- **Decision:** BTC, ETH, SOL, XRP, ADA, DOGE, LINK, SUI, XLM, AVAX against USD.
+- **Alternatives:** LTC (on all three, but 20 trades/day on Binance.US); USDT pairs on Binance.US (more liquid there, but they aren't USD).
+- **Why:** 44 USD pairs are online on all three venues. These are the 10 with the most Binance.US activity, the thinnest venue. Kraken REST names BTC and DOGE `XBT`/`XDG`, but WS v2 accepts `BTC/USD` and `DOGE/USD` (all 30 acks succeeded).
+
+## 2026-11-14: Kraken book checksum uses fixed-point formatting at instrument precision
+- **Decision:** format each price and qty as fixed-point with the pair's `price_precision`/`qty_precision` from the `instrument` channel before building the CRC32 string. Production subscribes to `instrument`.
+- **Alternatives:** parse with `Decimal` and use `str()`, as Kraken's guide example does.
+- **Why:** Kraken's JSON numbers are already padded to full precision, but `str(Decimal("0.00000060"))` is `6.0E-7`. Python switches to scientific notation below 1e-6, and tiny BTC sizes are common. Measured on 99,358 book messages: fixed-point formatting matched 100%, while `str(Decimal)` failed 3,429 checksums (3.5%), traced to 120 sub-1e-6 sizes. Fixed-point formatting also works on floats, so the parser isn't tied to `Decimal`.
+
+## 2026-11-14: Raw log stores message text verbatim
+- **Decision:** each raw line is `{"recv_ts": <ns>, "raw": "<exact text from the socket>"}`.
+- **Alternatives:** store the parsed object.
+- **Why:** Kraken sends prices as JSON numbers, so re-serializing a parsed object can change their text, and replay could then differ from live. Storing the text keeps replay exact.
+
+## 2026-11-14: `subscribe_messages()` returns a list
+- **Decision:** each venue module exposes `subscribe_messages(venue_cfg, symbols) -> list[dict]` and `venue_symbol(symbol)`.
+- **Alternatives:** SPEC's single `subscribe_message()`.
+- **Why:** Kraken v2 needs one subscribe per channel.
+
+## 2026-11-14: Clocks and data volume
+- `time.time_ns()` has microsecond resolution on macOS (the last 3 digits are always 0); Linux gives full nanoseconds. The int64 ns schema is unchanged.
+- Raw capture is 13.0 GB/day uncompressed and 0.98 GB/day with zstd level 3 (8-15x). 17 days of raw data is about 17 GB, which fits a 50 GB droplet with Parquet beside it.

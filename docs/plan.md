@@ -74,13 +74,13 @@ Every `{slot}` is filled by `bench/render_readme.py` output from `bench/results/
 - **CHECKPOINT 0:** tests and ruff green locally, 3 interview Q&As
 
 ### Phase 1: Venue discovery and capture (~3 h)
-- [ ] Read current official WS docs for Coinbase Exchange, Kraken v2, Binance.US
-- [ ] Confirm the ~10 USD pairs listed on all three venues; fix the symbol list in config
-- [ ] Confirm whether Coinbase `level2` needs auth; confirm Kraken v2 `book` checksum algorithm and depth options
-- [ ] Capture script: ~10 min of raw messages per venue (trades, BBO, Kraken book)
-- [ ] Per venue, verify: which IDs are consecutive, timestamp field and precision, heartbeat/ping rules, connection and subscription limits, whether Kraken `ticker` is good enough for BBO
-- [ ] Save trimmed fixtures (< 1 MB total) in `tests/fixtures/`
-- [ ] Log every finding and every spec mismatch in `docs/decisions.md`
+- [x] Read current official WS docs for Coinbase Exchange, Kraken v2, Binance.US
+- [x] Confirm the ~10 USD pairs listed on all three venues; fix the symbol list in config
+- [x] Confirm whether Coinbase `level2` needs auth; confirm Kraken v2 `book` checksum algorithm and depth options
+- [x] Capture script: ~10 min of raw messages per venue (trades, BBO, Kraken book)
+- [x] Per venue, verify: which IDs are consecutive, timestamp field and precision, heartbeat/ping rules, connection and subscription limits (none documented; 1 connection per venue was enough), whether Kraken `ticker` is good enough for BBO (it isn't monotonic; decision at Checkpoint 1)
+- [x] Save trimmed fixtures (< 1 MB total) in `tests/fixtures/`
+- [x] Log every finding and every spec mismatch in `docs/decisions.md`
 - **CHECKPOINT 1:** per-venue findings table, 3 interview Q&As
 
 ### Phase 1.5: Capture-only deploy (~2 h)

@@ -207,17 +207,17 @@ def kraken(path: Path):
                     lags["book"].append(recv_ts - ts)
                 inst = instruments.get(sym)
 
-                def raw_fmt(x, _kind):
+                def str_fmt(x, _kind):
                     return str(x)
 
                 def precision_fmt(x, kind, inst=inst):
                     places = inst["price_precision"] if kind == "p" else inst["qty_precision"]
                     return f"{x:.{places}f}"
 
-                check[("raw", kraken_checksum(asks, bids, raw_fmt) == d["checksum"])] += 1
+                check[("str(Decimal)", kraken_checksum(asks, bids, str_fmt) == d["checksum"])] += 1
                 if inst:
                     ok = kraken_checksum(asks, bids, precision_fmt) == d["checksum"]
-                    check[("precision", ok)] += 1
+                    check[("fixed-point", ok)] += 1
 
     print("## Kraken v2\n")
     print(f"Message types: { {f'{k[0]}/{k[1]}': v for k, v in types.items()} }\n")
