@@ -1,0 +1,48 @@
+# Endpoints and channel names are from SPEC.md and are verified against live docs in Phase 1.
+# Symbols are canonical BASE-QUOTE; each venue module maps them to its own format.
+# Phase 1 extends this to the ~10 USD pairs listed on all three venues.
+symbols = ["BTC-USD", "ETH-USD", "SOL-USD"]
+
+[venues.coinbase]
+url = "wss://ws-feed.exchange.coinbase.com"
+trades_channel = "matches"
+bbo_channel = "ticker"
+
+[venues.kraken]
+url = "wss://ws.kraken.com/v2"
+trades_channel = "trade"
+bbo_channel = "ticker"
+book_channel = "book"
+book_depth = 10
+book_symbols = ["BTC-USD", "ETH-USD", "SOL-USD"]
+
+[venues.binanceus]
+url = "wss://stream.binance.us:9443/stream"
+trades_channel = "trade"
+bbo_channel = "bookTicker"
+
+[reconnect]
+base_s = 1.0
+cap_s = 60.0
+healthy_reset_s = 300.0
+
+[writer]
+batch_rows = 5000
+batch_seconds = 5.0
+queue_size = 100000
+
+[quality]
+outlier_pct = 0.01
+clock_skew_ms = -50
+
+# Starting values from SPEC.md; tuned from captured data and logged in docs/decisions.md.
+[quality.stale_quote_s]
+default = 30.0
+BTC-USD = 10.0
+ETH-USD = 10.0
+SOL-USD = 30.0
+
+[metrics]
+stats_interval_s = 60
+ntp_interval_s = 3600
+ntp_server = "time.google.com"
