@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from feednorm.connector import run_venue
-from feednorm.health import health_problems, ping
+from feednorm.health import health_problems, ping, ping_url_from_env
 from feednorm.metrics import Stats, StatsLog, disk_used_pct, git_sha, ntp_offset_ms
 from feednorm.rawlog import RawLog
 from feednorm.venues import VENUES
@@ -53,9 +53,7 @@ async def run_service(cfg: dict, data_root: Path) -> None:
     stats = Stats(venues, git_sha(), time.time_ns())
     stats_log = StatsLog(data_root)
     sink = CaptureSink(rawlogs, stats)
-    ping_url = os.environ.get("HC_PING_URL")
-    if not ping_url:
-        log.warning("HC_PING_URL not set; health pings disabled")
+    ping_url = ping_url_from_env(os.environ.get("HC_PING_URL"))
     log.info("starting capture for %s, git %s, data in %s", venues, stats.git_sha, data_root)
 
     async def flush():

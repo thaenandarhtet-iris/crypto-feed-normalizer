@@ -1,4 +1,4 @@
-from feednorm.health import health_problems
+from feednorm.health import health_problems, ping_url_from_env
 from feednorm.metrics import Stats, StatsLog, read_latest_rows
 
 SEC = 10**9
@@ -52,3 +52,10 @@ def test_silent_venue_and_full_disk_are_reported():
         "binanceus: no message since start",
         "disk 85.0% used (alert at 80%)",
     ]
+
+
+def test_ping_url_rejects_placeholder_and_empty():
+    assert ping_url_from_env(None) is None
+    assert ping_url_from_env("") is None
+    assert ping_url_from_env("PASTE_YOUR_PING_URL_HERE") is None
+    assert ping_url_from_env("https://hc-ping.com/abc") == "https://hc-ping.com/abc"

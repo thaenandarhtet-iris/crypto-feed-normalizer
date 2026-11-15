@@ -26,6 +26,19 @@ def health_problems(
     return problems
 
 
+def ping_url_from_env(value: str | None) -> str | None:
+    """The configured ping URL, or None to disable pings. A value that isn't an https URL (an
+    unedited placeholder, say) would make urlopen raise ValueError at the first health check and
+    take the whole service down, so it is rejected here once, at startup."""
+    if not value:
+        log.warning("HC_PING_URL not set; health pings disabled")
+        return None
+    if not value.startswith("https://"):
+        log.error("HC_PING_URL is not an https URL; health pings disabled")
+        return None
+    return value
+
+
 def _post(url: str, body: bytes) -> None:
     with urllib.request.urlopen(url, data=body, timeout=10) as resp:
         resp.read()
