@@ -114,7 +114,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - **CHECKPOINT 3:** DuckDB summary of the 1-hour run, 3 interview Q&As
 
 ### Phase 3.5: Full pipeline goes live (~0.5 h)
-- [ ] Redeploy on the same VM (check B2s CPU credits; resize here if needed); the restart shows up as a real logged disconnect and recovery
+- [ ] Redeploy on the same VM (check B2as_v2 CPU credits; resize here if needed); the restart shows up as a real logged disconnect and recovery
 - [ ] Confirm all tables are being written on the VM; note the start time (7-day clock starts here)
 
 ### Phase 4: Replay and benchmarks, built during the run (~5 h)
