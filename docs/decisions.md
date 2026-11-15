@@ -123,3 +123,8 @@ Consequences for the design:
 - **Alternatives:** pay DigitalOcean directly (~$7 for the run, on a card); the Azure free account ($200, but a card and a 30-day expiry that could stop the VM mid-project); B1ms (1 vCPU, 2 GiB, 20% CPU baseline).
 - **Why:** DigitalOcean left the GitHub Student Pack after July 31, 2026, so the planned credit no longer exists. Azure for Students needs no card and lasts 12 months, and ~$25 for the run uses a quarter of it. B2s over B1ms because the full pipeline in Phase 3.5 may outrun a 20% baseline; CPU credits are checked then, and a resize can ride on that planned redeploy. Measuring the offset against an independent server matters more than which server chrony follows.
 - `make` remote targets now take `HOST=user@host` instead of `DROPLET=`.
+
+## 2026-11-15: Azure region and size are West US 2 and Standard_B2as_v2
+- **Decision:** the VM runs in West US 2 on Standard_B2as_v2 (2 vCPU, 8 GiB, $0.0752/hour, about $38 for 17 days with disk and IP). SSH is open only to the laptop's IP; password and root login are off.
+- **Alternatives:** East US (closest to the venues) and Canada Central.
+- **Why:** the Azure for Students region policy allows only Belgium Central, Canada Central, West US, France Central and West US 2, and only West US 2 offered any 2 vCPU size to this subscription. East US was refused at Create with `RequestDisallowedByAzure`. West US 2 adds roughly 60-70 ms of network path to the Virginia-hosted venues, so observed lag is reported with the region named; it shifts the level of the lag distribution, not its gaps or tails. Clock on the VM at setup: chrony on PHC0, offset about 5 us.

@@ -1,8 +1,8 @@
 # Deploying the long run
 
-One small Azure VM in East US runs the service in Docker with `restart: unless-stopped`. Code goes up with `rsync`, data comes back with `rsync`, and no GitHub repo is needed for the run.
+One small Azure VM in West US 2 runs the service in Docker with `restart: unless-stopped`. Code goes up with `rsync`, data comes back with `rsync`, and no GitHub repo is needed for the run.
 
-Cost: a Standard_B2s VM (2 vCPU, 4 GiB) with a 64 GiB Standard SSD and a static public IP comes to roughly $25 for a 17-day run, paid from the $100 Azure for Students credit (no card). Outbound data up to 100 GB a month is free, which covers pulling the data back.
+Cost: a Standard_B2as_v2 VM (2 vCPU, 8 GiB, $0.0752/hour) with a 64 GiB Standard SSD and a static public IP comes to roughly $38 for a 17-day run, paid from the $100 Azure for Students credit (no card). Outbound data up to 100 GB a month is free, which covers pulling the data back.
 
 ## 1. One-time setup on Azure
 
@@ -15,21 +15,22 @@ Cost: a Standard_B2s VM (2 vCPU, 4 GiB) with a 64 GiB Standard SSD and a static 
    - **Basics**
      - Subscription: **Azure for Students**. Resource group: **Create new → `feednorm`**
      - Virtual machine name: `feednorm`
-     - Region: **(US) East US**. Student subscriptions only allow some regions; if East US is refused or out of capacity, use East US 2.
+     - Region: **(US) West US 2**. Student subscriptions only allow a few regions, and each region only some sizes. For this subscription the policy allowed Belgium Central, Canada Central, West US, France Central and West US 2, and only West US 2 offered a usable size. East US failed at Create with `RequestDisallowedByAzure`; the size picker does not check the region policy. List the allowed regions in Cloud Shell with `az policy assignment list --query "[].parameters.listOfAllowedLocations.value[]" -o tsv`.
      - Availability options: **No infrastructure redundancy required**. Security type: **Standard**.
+     - Security type: **Trusted launch** (the default) is fine.
      - Image: **Ubuntu Server 24.04 LTS - x64 Gen2**
-     - Size: **Standard_B2s** (2 vCPU, 4 GiB)
+     - Size: **Standard_B2as_v2** (2 vCPU, 8 GiB). Standard_B2s or B2ms are fine substitutes if offered.
      - Authentication type: **SSH public key**. Username: **`deploy`**. SSH public key source: **Use existing public key**, and paste the line from step 2.
      - Public inbound ports: **Allow selected ports → SSH (22)**
    - **Disks**: OS disk size **64 GiB**, type **Standard SSD (locally-redundant storage)**. The default 30 GiB is too small for about 29 GB of raw log.
-   - **Networking**: leave the defaults (new virtual network, new public IP). Tick **Delete public IP and NIC when VM is deleted**.
+   - **Networking**: leave the defaults (new virtual network, new public IP). Tick **Delete public IP and NIC when VM is deleted**. Create a new network security group (`feednorm-nsg`) whose only SSH rule allows TCP/22 from your laptop's public IP (`curl -s https://checkip.amazonaws.com`), and delete the default allow-SSH-from-Any rule. When your IP changes (another Wi-Fi), SSH times out; edit the rule's source under **VM → Networking → Network settings**.
    - **Management**: make sure **Enable auto-shutdown is unticked**. A nightly shutdown would cut hours out of the run.
    - **Monitoring**: leave the defaults. The VM's **Metrics** tab shows CPU, disk and **CPU Credits Remaining** without extra setup.
    - **Review + create → Create.** When it finishes, copy the **Public IP address** from the VM's overview page.
 
 The admin user is named `deploy` on purpose. It is the first user on the image, so it gets uid 1000, the uid the container runs as, and owns `~/feednorm/data` with no extra `chown`.
 
-**Why B2s:** it is burstable, with a baseline of 40% of one core that banks credits while idle. Capture-only uses far less. The full pipeline (Phase 3.5) may not, so check **CPU Credits Remaining** at that checkpoint. If credits are trending to zero, resize to a non-burstable D2as_v5 during that redeploy, which already restarts the service.
+**Why a B-series size:** it is burstable and banks CPU credits while below its baseline. Capture-only uses far less than the baseline. The full pipeline (Phase 3.5) may not, so check **CPU Credits Remaining** at that checkpoint. If credits are trending to zero, resize to a non-burstable size during that redeploy, which already restarts the service.
 
 ## 2. Prepare the VM (once)
 
@@ -43,6 +44,8 @@ On the VM:
 sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2
 sudo systemctl enable --now docker
 sudo usermod -aG docker deploy
+echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-no-root.conf
+sudo systemctl reload ssh
 exit
 ```
 
@@ -92,7 +95,7 @@ Each venue should show a non-zero msgs/s and `last msg` under a few seconds. The
 ## 5. During the run
 
 - `make remote-status` once a day: message rates, reconnects, `raw today`, disk use. Expect about 1.7 GB of raw log per day.
-- Check **Cost Management → Cost analysis** for the subscription once in a while; the spend should track roughly $1.50 a day.
+- Check **Cost Management → Cost analysis** for the subscription once in a while; the spend should track roughly $2.20 a day.
 - Don't redeploy casually. Each redeploy is a real gap in the live data, though it's logged and replay handles it.
 
 ## 6. Pulling data back

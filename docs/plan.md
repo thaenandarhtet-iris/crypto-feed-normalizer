@@ -15,7 +15,7 @@ Market data / financial data engineering internships at quant and trading firms.
 | 3 | ~10 USD pairs common to all three venues (BTC, ETH, SOL headline; XRP, DOGE, ADA, AVAX, LINK, LTC, ... confirmed in Phase 1) | 3 venues x ~10 symbols, more volume and anomaly examples, same code |
 | 4 | Kraken v2 `book` depth 10 for BTC/ETH/SOL with CRC32 checksum validation; new `book_l2` table and `book_checksum_mismatch` anomaly | The slice of L2 that has a hard pass/fail metric. Coinbase full `level2` appears to need auth (Phase 1 verifies) |
 | 5 | Three extra benchmarks: fault-injection recall, kill -9 crash test, reconnect recovery time | Proves the checks and the writer work, not just that they exist |
-| 6 | Host: Azure for Students VM in East US (DigitalOcean left the Student Pack), NTP offset vs time.google.com reported as an error bar | $0 out of pocket; offset is measured hourly, so the lag caveat becomes a number |
+| 6 | Host: Azure for Students VM in West US 2 (DigitalOcean left the Student Pack; region forced by the student policy), NTP offset vs time.google.com reported as an error bar | $0 out of pocket; offset is measured hourly, so the lag caveat becomes a number |
 | 7 | healthchecks.io ping every 5 min, `make status`, Docker `restart: unless-stopped` | A silent outage would break the 7-day run |
 | 8 | Python 3.12 pinned via uv | 3.14 is too new for some wheels in the Docker image |
 | 9 | Checkpoint interview Q&As collected in `docs/interview-prep.md` | One place to study before interviews |
@@ -91,7 +91,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - [x] Stats row every 60 s with git SHA, message counts, last message age, NTP offset (hourly)
 - [x] healthchecks.io ping every 5 min, plus disk above 80% alert
 - [x] `Dockerfile`, `docker-compose.yml` (`restart: unless-stopped`, mounted data volume)
-- [x] `docs/deploy.md`: Azure for Students VM in East US (B2s, 64 GiB, no card), SSH-only inbound, auto-shutdown off, `make status`
+- [x] `docs/deploy.md`: Azure for Students VM in West US 2 (B2as_v2, 64 GiB, no card), SSH-only inbound, auto-shutdown off, `make status`
 - [ ] You create the VM and start capture; confirm the first hour of raw files on the VM
 - **CHECKPOINT 1.5:** capture running, `make status` output, 3 interview Q&As
 
