@@ -15,7 +15,7 @@ Market data / financial data engineering internships at quant and trading firms.
 | 3 | ~10 USD pairs common to all three venues (BTC, ETH, SOL headline; XRP, DOGE, ADA, AVAX, LINK, LTC, ... confirmed in Phase 1) | 3 venues x ~10 symbols, more volume and anomaly examples, same code |
 | 4 | Kraken v2 `book` depth 10 for BTC/ETH/SOL with CRC32 checksum validation; new `book_l2` table and `book_checksum_mismatch` anomaly | The slice of L2 that has a hard pass/fail metric. Coinbase full `level2` appears to need auth (Phase 1 verifies) |
 | 5 | Three extra benchmarks: fault-injection recall, kill -9 crash test, reconnect recovery time | Proves the checks and the writer work, not just that they exist |
-| 6 | Host: DigitalOcean NYC on GitHub Student Pack credit, chrony on time.google.com, NTP offset reported as an error bar | $0 out of pocket; offset is measured hourly, so the lag caveat becomes a number |
+| 6 | Host: Azure for Students VM in East US (DigitalOcean left the Student Pack), NTP offset vs time.google.com reported as an error bar | $0 out of pocket; offset is measured hourly, so the lag caveat becomes a number |
 | 7 | healthchecks.io ping every 5 min, `make status`, Docker `restart: unless-stopped` | A silent outage would break the 7-day run |
 | 8 | Python 3.12 pinned via uv | 3.14 is too new for some wheels in the Docker image |
 | 9 | Checkpoint interview Q&As collected in `docs/interview-prep.md` | One place to study before interviews |
@@ -91,8 +91,8 @@ Pulls the connector and raw log forward from Phases 2-3.
 - [x] Stats row every 60 s with git SHA, message counts, last message age, NTP offset (hourly)
 - [x] healthchecks.io ping every 5 min, plus disk above 80% alert
 - [x] `Dockerfile`, `docker-compose.yml` (`restart: unless-stopped`, mounted data volume)
-- [x] `docs/deploy.md`: DigitalOcean NYC droplet (Basic 2 GB, paid from Student Pack credit), chrony on time.google.com, firewall to ssh only, `make status`
-- [ ] You create the droplet and start capture; confirm the first hour of raw files on the VM
+- [x] `docs/deploy.md`: Azure for Students VM in East US (B2s, 64 GiB, no card), SSH-only inbound, auto-shutdown off, `make status`
+- [ ] You create the VM and start capture; confirm the first hour of raw files on the VM
 - **CHECKPOINT 1.5:** capture running, `make status` output, 3 interview Q&As
 
 ### Phase 2: Models and parsers (~3 h)
@@ -114,7 +114,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - **CHECKPOINT 3:** DuckDB summary of the 1-hour run, 3 interview Q&As
 
 ### Phase 3.5: Full pipeline goes live (~0.5 h)
-- [ ] Redeploy on the same droplet; the restart shows up as a real logged disconnect and recovery
+- [ ] Redeploy on the same VM (check B2s CPU credits; resize here if needed); the restart shows up as a real logged disconnect and recovery
 - [ ] Confirm all tables are being written on the VM; note the start time (7-day clock starts here)
 
 ### Phase 4: Replay and benchmarks, built during the run (~5 h)
@@ -128,7 +128,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - **CHECKPOINT 4:** results JSON, 3 interview Q&As
 
 ### Phase 5: Results, report, README (~3 h on the first 48 h, re-render after 7 days)
-- [ ] Pull data back from the droplet
+- [ ] Pull data back from the VM
 - [ ] `bench_live_run.py`: duration, messages per venue, sustained msgs/sec, lag p50/p95/p99, NTP offset range, reconnects and recovery time, anomalies per 24 h, drops, checksum totals
 - [ ] Determinism on one full live day
 - [ ] `feednorm report --since 24h`: messages/min per venue, lag percentiles over time, anomalies timeline, BTC-USD cross-venue mid comparison
@@ -152,4 +152,4 @@ Never cut: raw capture, replay determinism, fault-injection recall, zero silent 
 - Kraken v2 `ticker` may only update on trades; if so, BBO comes from `book` depth 1 or 10.
 - Binance.US liquidity is thin, so stale-quote thresholds need to be set per venue and symbol from Phase 1 data.
 - Coinbase may disconnect idle or slow consumers; the read loop must never block on disk.
-- Disk growth with L2 on a 50 GB droplet: check the daily rate at Checkpoint 1.5 and size the run to fit.
+- Disk growth with L2 on a 64 GiB disk: check the daily rate at Checkpoint 1.5 and size the run to fit.

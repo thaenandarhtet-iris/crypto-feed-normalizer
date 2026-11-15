@@ -17,7 +17,7 @@ Non-obvious choices, newest last. Format: date, decision, alternatives, why.
 - **Alternatives:** no L2 at all; Coinbase `level2` (believed to require authentication; Phase 1 verifies).
 - **Why:** it's the slice of order-book work with a hard pass/fail metric, and it gives Kraken a real BBO if `ticker` turns out to be coarse.
 
-## 2026-11-14: Host on DigitalOcean NYC with chrony on public NTP
+## 2026-11-14: Host on DigitalOcean NYC with chrony on public NTP (superseded 2026-11-15)
 - **Decision:** a Student Pack-funded DigitalOcean droplet in NYC, with chrony synced to time.google.com and ntplib offset logged hourly.
 - **Alternatives:** AWS Lightsail us-east-1 with Amazon Time Sync (clock accurate to about a microsecond, ~$5-7 for the run).
 - **Why:** $0 out of pocket. Clock error should be ~1-5 ms against expected lag of tens of ms, and because it's measured it is reported as an error bar on observed lag instead of an unknown.
@@ -117,3 +117,9 @@ Consequences for the design:
 ## 2026-11-14: Phase 1.5 smoke results
 - Laptop, 60 s live (19:00 UTC): Coinbase 104, Kraken 910, Binance.US 42 msgs/s. Rotated across the 19:00 hour boundary; all three raw logs read back cleanly and end with a `shutdown` event.
 - Same image in Docker: exit code 0 on `docker stop`, shutdown under 1 s after capping the websockets close handshake at 2 s (the 10 s default was waiting on the venues). The Docker Desktop VM clock was 22 ms off, a reminder of why the offset is logged.
+
+## 2026-11-15: Host on Azure for Students instead of DigitalOcean
+- **Decision:** a Standard_B2s VM (2 vCPU, 4 GiB, 64 GiB Standard SSD) in East US on the $100 Azure for Students credit. The admin user is `deploy` so it is uid 1000 and owns the data directory. chrony stays on the Hyper-V host clock; the hourly ntplib offset against time.google.com is still the error bar.
+- **Alternatives:** pay DigitalOcean directly (~$7 for the run, on a card); the Azure free account ($200, but a card and a 30-day expiry that could stop the VM mid-project); B1ms (1 vCPU, 2 GiB, 20% CPU baseline).
+- **Why:** DigitalOcean left the GitHub Student Pack after July 31, 2026, so the planned credit no longer exists. Azure for Students needs no card and lasts 12 months, and ~$25 for the run uses a quarter of it. B2s over B1ms because the full pipeline in Phase 3.5 may outrun a 20% baseline; CPU credits are checked then, and a resize can ride on that planned redeploy. Measuring the offset against an independent server matters more than which server chrony follows.
+- `make` remote targets now take `HOST=user@host` instead of `DROPLET=`.
