@@ -59,3 +59,14 @@ From the data, not the spec. The spec said 10 s for BTC. On Binance.US that fire
 
 **Q: Why one Parquet file per hour instead of one per batch?**
 Small files. About 40 partitions are active at once, so a file every 5 seconds would be around 30,000 files an hour, which slows every query and compresses badly. Instead each partition has an open file that gets 5,000-row row groups, and the file is renamed into place when its hour ends. Readers never see a partial file, because it's a hidden `.tmp` until the rename. The trade-off is that a crash loses that hour's Parquet, but the raw log still has every message, and a replay rebuilds the hour exactly. The raw log is the source of truth, and Parquet is a rebuildable view of it.
+
+## Phase 4: Replay and benchmarks
+
+**Q: How do you prove the replay is deterministic, and why does it matter?**
+I compare the live output with a replay of the raw log, partition by partition: row count plus an MD5 over the sorted row hashes, so file layout and write order can't hide or fake a difference. On the first live hour that was 4.16 million rows, identical. It holds because the pipeline never reads the clock: every timestamp comes from the recorded receive time or the message, and state resets are driven by recorded events, including process restarts. It matters because if any day's output is wrong, I can fix the code and rebuild that day from the raw log, and know the rebuilt data is what the live system would have produced.
+
+**Q: How did you test that your quality checks actually work?**
+Fault injection on real data. I took 30 minutes of recorded messages, about 1.7 million, injected 100 known faults of each type (dropped trades, crossed quotes, timestamp regressions, 5% price prints) plus stale quotes and corrupted book levels, replayed, and counted a hit only if the right anomaly fired for that exact message. 420 of 420 caught, 0 false positives, and a control of 100 prints moved 0.5% (under the 1% threshold) raised nothing. The benchmark also caught a bug in itself: the first version moved timestamps back a fixed 5 seconds, which on a quiet pair isn't a regression at all, so the check was right not to fire. I fixed the injection, not the detector.
+
+**Q: Your pipeline got about twice as fast. How did you find what to change?**
+I measured before touching anything. The throughput benchmark breaks time down by stage, and the Kraken book stage was 12.5 of about 17.7 microseconds per message. A profile showed half of all pipeline time was formatting numbers for the book checksum: every update reprinted all 40 levels, though a typical update changes one or two. Caching each level's printed text, keyed by the size it was printed from, took throughput from about 59,000 to 112,000 messages a second. Then I proved it changed nothing: a replay with the new code reproduced the live output the old code wrote, row for row.

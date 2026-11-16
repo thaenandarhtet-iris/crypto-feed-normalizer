@@ -118,13 +118,13 @@ Pulls the connector and raw log forward from Phases 2-3.
 - [x] Confirm all tables are being written on the VM; note the start time (7-day clock starts here)
 
 ### Phase 4: Replay and benchmarks, built during the run (~5 h)
-- [ ] `replay.py`: raw JSONL in recorded order with recorded `recv_ts` through the same parse, quality, book and writer path, to a separate output directory
-- [ ] `bench_determinism.py`: stable sort and content hash per partition, live vs replay; any mismatch gets fixed
-- [ ] `bench_throughput.py`: median of 5 runs on captured raw data, per-stage breakdown, orjson vs stdlib json
-- [ ] `bench_storage.py`: bytes/message for raw JSON, zstd JSONL, Parquet, per table
-- [ ] `bench_fault_injection.py`: inject K known faults (dropped IDs, crossed quotes, timestamp regressions, 5% outlier prints, stale gaps, corrupted book levels) into real raw data; report recall per type and false positives on the untouched stream
-- [ ] `bench_crash.py`: kill -9 the replay at random points C times; assert 0 partial or corrupt Parquet files and report max rows lost (bounded by the batch window; the raw log covers it)
-- [ ] All results written to `bench/results/` (latest plus timestamped) with machine info
+- [x] `replay.py`: raw JSONL in recorded order with recorded `recv_ts` through the same parse, quality, book and writer path, to a separate output directory
+- [x] `bench_determinism.py`: stable sort and content hash per partition, live vs replay; any mismatch gets fixed
+- [x] `bench_throughput.py`: median of 5 runs on captured raw data, per-stage breakdown, orjson vs stdlib json
+- [x] `bench_storage.py`: bytes/message for raw JSON, zstd JSONL, Parquet, per table
+- [x] `bench_fault_injection.py`: inject K known faults (dropped IDs, crossed quotes, timestamp regressions, 5% outlier prints, stale gaps, corrupted book levels) into real raw data; report recall per type and false positives on the untouched stream
+- [x] `bench_crash.py`: kill -9 the replay at random points C times; assert 0 partial or corrupt Parquet files and report max rows lost (bounded by the batch window; the raw log covers it)
+- [x] All results written to `bench/results/` (latest plus timestamped) with machine info
 - **CHECKPOINT 4:** results JSON, 3 interview Q&As
 
 ### Phase 5: Results, report, README (~3 h on the first 48 h, re-render after 7 days)
