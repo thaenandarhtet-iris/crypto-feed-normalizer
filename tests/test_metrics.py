@@ -59,3 +59,12 @@ def test_ping_url_rejects_placeholder_and_empty():
     assert ping_url_from_env("") is None
     assert ping_url_from_env("PASTE_YOUR_PING_URL_HERE") is None
     assert ping_url_from_env("https://hc-ping.com/abc") == "https://hc-ping.com/abc"
+
+
+def test_lag_summary_uses_nearest_rank_on_observed_values():
+    from feednorm.metrics import lag_summary
+
+    ms = 1_000_000
+    summary = lag_summary({"trade": [i * ms for i in range(1, 101)], "bbo": []})
+    assert summary == {"trade": {"n": 100, "p50": 50.0, "p95": 95.0, "p99": 99.0}}
+    assert lag_summary({"book": [7 * ms]}) == {"book": {"n": 1, "p50": 7.0, "p95": 7.0, "p99": 7.0}}

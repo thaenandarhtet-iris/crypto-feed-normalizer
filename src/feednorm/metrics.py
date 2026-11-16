@@ -68,9 +68,12 @@ class Stats:
             for v, c in self.counters.items()
         }
 
-    def rows(self, now_ts: int, disk_used_pct: float) -> list[dict]:
+    def rows(
+        self, now_ts: int, disk_used_pct: float, extra: dict[str, dict] | None = None
+    ) -> list[dict]:
         """One row per venue for the interval since the previous call; resets interval counters.
-        The interval is measured, so a partial last interval at shutdown is labeled correctly."""
+        The interval is measured, so a partial last interval at shutdown is labeled correctly.
+        `extra` adds per-venue fields from the pipeline and writer."""
         interval_s = (now_ts - self.last_rows_ts) / 1e9
         self.last_rows_ts = now_ts
         ages = self.ages(now_ts)
@@ -92,10 +95,26 @@ class Stats:
                     "ntp_offset_ms": self.ntp_offset_ms,
                     "disk_used_pct": disk_used_pct,
                 }
+                | (extra or {}).get(venue, {})
             )
             c.interval_messages = 0
             c.interval_bytes = 0
         return out
+
+
+def lag_summary(lag_ns: dict[str, list[int]]) -> dict[str, dict]:
+    """Observed lag percentiles in ms per stream for one interval. Nearest-rank on the sorted
+    samples, so every reported value is a lag that was actually seen."""
+    out = {}
+    for stream, values in lag_ns.items():
+        if not values:
+            continue
+        values = sorted(values)
+        n = len(values)
+        out[stream] = {"n": n} | {
+            f"p{q}": round(values[min(n - 1, -(-q * n // 100) - 1)] / 1e6, 3) for q in (50, 95, 99)
+        }
+    return out
 
 
 class StatsLog:
