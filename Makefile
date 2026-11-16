@@ -1,6 +1,5 @@
-# The report target is added in Phase 5.
 # Remote targets need HOST=user@host (see docs/deploy.md).
-.PHONY: setup test lint run status replay bench bench-determinism bench-throughput bench-storage \
+.PHONY: setup test lint run status replay report bench-live readme bench bench-determinism bench-throughput bench-storage \
 	bench-faults bench-crash deploy remote-status remote-logs pull-data
 
 GIT_SHA := $(shell git rev-parse --short HEAD)$(shell git diff --quiet HEAD || echo -dirty)
@@ -51,6 +50,19 @@ bench-faults:
 bench-crash:
 	uv run python bench/bench_crash.py $(CRASH_DATA) --runs 20
 
+# LIVE_DATA is the data root pulled from the VM (make pull-data).
+LIVE_DATA ?= data/vm
+SINCE ?= 24h
+
+report:
+	uv run feednorm report --data $(LIVE_DATA) --since $(SINCE)
+
+bench-live:
+	uv run python bench/bench_live_run.py $(LIVE_DATA)
+
+readme:
+	uv run python bench/render_readme.py
+
 check-host:
 	@test -n "$(HOST)" || (echo "set HOST=user@host" && exit 1)
 
@@ -68,4 +80,4 @@ remote-logs: check-host
 	ssh $(HOST) "cd $(REMOTE_DIR) && docker compose logs --tail 50"
 
 pull-data: check-host
-	rsync -az $(HOST):$(REMOTE_DIR)/data/ data/live/
+	rsync -az --exclude '.*.tmp' $(HOST):$(REMOTE_DIR)/data/ $(LIVE_DATA)/
