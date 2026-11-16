@@ -1,0 +1,75 @@
+{
+  "bench": "storage",
+  "by_venue": {
+    "binanceus": {
+      "json_bytes": 19027001,
+      "json_bytes_per_msg": 140.0,
+      "messages": 135917,
+      "zstd_bytes": 3308508,
+      "zstd_bytes_per_msg": 24.3
+    },
+    "coinbase": {
+      "json_bytes": 58227070,
+      "json_bytes_per_msg": 303.7,
+      "messages": 191753,
+      "zstd_bytes": 10105341,
+      "zstd_bytes_per_msg": 52.7
+    },
+    "kraken": {
+      "json_bytes": 634546334,
+      "json_bytes_per_msg": 195.4,
+      "messages": 3248135,
+      "zstd_bytes": 85871735,
+      "zstd_bytes_per_msg": 26.4
+    }
+  },
+  "bytes_per_message": {
+    "parquet_all_tables": 25.4,
+    "raw_json": 199.1,
+    "zstd_raw_log": 27.8
+  },
+  "data_root": "data/sample",
+  "git": "be06ffd",
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "messages": 3575805,
+  "parquet_root": "data/sample-replay",
+  "ratio_json_to_parquet": 7.85,
+  "ratio_json_to_zstd": 7.17,
+  "run_at": "2026-11-16T06:24:00+00:00",
+  "tables": {
+    "anomalies": {
+      "bytes": 8426,
+      "bytes_per_row": 766.0,
+      "files": 3,
+      "rows": 11
+    },
+    "bbo": {
+      "bytes": 18198192,
+      "bytes_per_row": 16.6,
+      "files": 30,
+      "rows": 1097772
+    },
+    "book": {
+      "bytes": 70182912,
+      "bytes_per_row": 21.7,
+      "files": 10,
+      "rows": 3237064
+    },
+    "trades": {
+      "bytes": 2276402,
+      "bytes_per_row": 24.6,
+      "files": 30,
+      "rows": 92668
+    }
+  },
+  "totals_mb": {
+    "parquet_all_tables": 90.7,
+    "raw_json": 711.8,
+    "zstd_raw_log": 99.3
+  }
+}
