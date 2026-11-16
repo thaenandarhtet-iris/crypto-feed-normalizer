@@ -142,20 +142,30 @@ def test_five_percent_print_is_an_outlier():
     assert detail["trade_id"] == str(d["t"])
 
 
-def test_quote_gap_while_connected_is_stale():
-    items = stream("binanceus")
+def stretched(items, after_ns: int, by_ns: int) -> list[dict]:
+    """Everything after `after_ns` arrives `by_ns` later: every quote goes quiet that long while
+    the connection stays up (no disconnect events in between)."""
     t0 = items[0]["recv_ts"]
-    items = [
-        it
-        for it in items
-        if not (
-            it.get("msg", {}).get("stream") == "btcusd@bookTicker"
-            and t0 + 10 * SEC < it["recv_ts"] < t0 + 30 * SEC
-        )
-    ]
-    a, detail = only(run("binanceus", items)[0], "stale_quote")
-    assert a.symbol == "BTC-USD"
-    assert detail["threshold_s"] == 10.0 and detail["gap_s"] > 10
+    for it in items:
+        if it["recv_ts"] > t0 + after_ns:
+            it["recv_ts"] += by_ns
+    return items
+
+
+def test_quote_gap_while_connected_is_stale_at_the_venue_threshold():
+    anomalies = run("kraken", stretched(stream("kraken"), 2 * SEC, 20 * SEC))[0]
+    stale = {a.symbol: json.loads(a.detail) for a in anomalies if a.type == "stale_quote"}
+    assert set(stale) == {"BTC-USD", "ETH-USD", "SOL-USD"}
+    assert all(d["threshold_s"] == 15.0 and 20 <= d["gap_s"] < 21 for d in stale.values())
+
+
+def test_quiet_change_only_feed_under_its_threshold_is_not_stale():
+    # Binance.US bookTicker only sends changes; 2 minutes of quiet is normal there.
+    assert run("binanceus", stretched(stream("binanceus"), 2 * SEC, 120 * SEC))[0] == []
+
+
+def test_coinbase_ticker_is_not_checked_for_staleness():
+    assert run("coinbase", stretched(stream("coinbase"), 2 * SEC, 600 * SEC))[0] == []
 
 
 def test_future_exchange_timestamp_is_clock_skew():

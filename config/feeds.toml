@@ -47,12 +47,19 @@ queue_size = 100000
 outlier_pct = 0.01
 clock_skew_ms = -50
 
-# Starting values from SPEC.md; tuned from captured data and logged in docs/decisions.md.
-[quality.stale_quote_s]
-default = 30.0
-BTC-USD = 10.0
-ETH-USD = 10.0
-SOL-USD = 30.0
+# Seconds without a BBO change, while the connection is alive, before a quote counts as stale.
+# Tuned on 2.4 h of live data (2026-11-15, docs/decisions.md): about twice the longest gap seen
+# per venue, so only an abnormal silence fires. A venue with no table here isn't checked:
+# Coinbase's ticker only fires on trades, so its silence means no trades, not a stale quote.
+[quality.stale_quote_s.kraken]
+default = 60.0
+BTC-USD = 15.0
+ETH-USD = 15.0
+SOL-USD = 15.0
+
+[quality.stale_quote_s.binanceus]
+# bookTicker sends only changes; quiet books went 131 s without one in normal trading.
+default = 300.0
 
 [metrics]
 stats_interval_s = 60

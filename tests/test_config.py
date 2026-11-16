@@ -20,5 +20,7 @@ def test_every_configured_venue_has_a_module_endpoint_and_both_channels():
 def test_stale_thresholds_are_for_subscribed_symbols():
     config = load_config()
     symbols = set(config["symbols"])
-    stale = {k for k in config["quality"]["stale_quote_s"] if k != "default"}
-    assert stale <= symbols
+    for venue, table in config["quality"]["stale_quote_s"].items():
+        assert venue in config["venues"]
+        assert "default" in table
+        assert {k for k in table if k != "default"} <= symbols

@@ -25,7 +25,6 @@ def rfc3339_ns(s: str) -> int:
     return seconds * 1_000_000_000 + int(frac.ljust(9, "0")[:9])
 
 
-
 @dataclass(frozen=True, slots=True)
 class Trade:
     venue: str

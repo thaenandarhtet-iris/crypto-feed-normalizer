@@ -40,8 +40,7 @@ class VenueState:
     def __init__(self, venue: str, cfg: dict):
         vcfg = cfg["venues"][venue]
         self.module = VENUES[venue]
-        # Coinbase's ticker only fires on trades, so a "stale" Coinbase BBO means no trades.
-        self.quality = VenueQuality(venue, cfg["quality"], check_stale=venue != "coinbase")
+        self.quality = VenueQuality(venue, cfg["quality"])
         self.books = Books(vcfg.get("book_depth", 10))
         self.last_recv: int | None = None
         self.pending_disconnect: tuple[int, str] | None = None  # (start_ts, reason)

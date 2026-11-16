@@ -9,7 +9,7 @@ Phase 1 findings decide what applies where (docs/decisions.md):
 - no venue has a consecutive sequence number on the channels used, so there is no seq_gap
   check (the Kraken book checksum is the integrity check for book data);
 - Binance.US bookTicker has no timestamp, so its ordering check uses the update ID `u`;
-- Coinbase's ticker fires only on trades, so its BBO isn't checked for staleness.
+- Coinbase's ticker fires only on trades, so its BBO isn't checked for staleness (config).
 """
 
 import orjson
@@ -88,14 +88,15 @@ class VenueQuality:
     """Per-symbol state for one venue. `reset()` runs on every disconnect, so the missed stretch
     is reported once as a disconnect, not again as gaps, regressions or stale quotes."""
 
-    def __init__(self, venue: str, qcfg: dict, check_stale: bool):
+    def __init__(self, venue: str, qcfg: dict):
         self.venue = venue
         self.outlier_pct = qcfg["outlier_pct"]
         self.skew_ns = int(qcfg["clock_skew_ms"] * 1_000_000)
-        stale = qcfg["stale_quote_s"]
+        stale = qcfg["stale_quote_s"].get(venue)
+        self.check_stale = stale is not None
+        stale = stale or {"default": 0.0}
         self.stale_default_ns = int(stale["default"] * 1e9)
         self.stale_ns = {k: int(v * 1e9) for k, v in stale.items() if k != "default"}
-        self.check_stale = check_stale
         self.reset()
 
     def reset(self) -> None:

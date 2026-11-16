@@ -145,8 +145,10 @@ class QueuedWriter:
             log.error("%s: queue full, dropped %d rows", venue, rows)
             detail = {"rows": rows, "tables": dict(tables)}
             self.queue.put_nowait(
-                ("anomalies", anomaly(last, venue, None, "connection", "queue_drop", detail,
-                                      first, last))
+                (
+                    "anomalies",
+                    anomaly(last, venue, None, "connection", "queue_drop", detail, first, last),
+                )
             )
         self.pending.clear()
 
