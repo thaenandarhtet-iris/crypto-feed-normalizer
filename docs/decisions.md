@@ -239,3 +239,15 @@ Consequences for the design:
 - **Why:** the 06:58 outage showed detection, not reconnecting, was most of the gap. Both venues heartbeat every second and their longest Phase 1 gap was 1.36 s, so 5 s leaves more than 3x margin while cutting a Kraken-style outage from about 29.5 s to about 7 s.
 - **Cost:** one restart of the 7-day run to deploy it, recorded like any other restart: a `disconnect` with reason `shutdown`, then a new process (`connected attempt=0`). The 7-day end time is unchanged.
 - **CPU credits** on the B2as_v2, full pipeline, 06:30-08:30 UTC: rising about 35 per hour (550 to 620), so the pipeline runs under the VM's baseline and no resize is needed.
+
+## 2026-11-16: Phase 5 tooling built before the run reaches 48 h
+- **Decision:** `bench_live_run.py`, `feednorm report` and `render_readme.py` were written and tested on the first 3.5 h of the full-pipeline run. Any live-run result under 48 h is saved with `complete: false`, and the README block and the bullets are rendered with a DRAFT label.
+- **Alternatives:** wait until 2026-11-18 to write anything; render the short run without a label.
+- **Why:** SPEC wants README numbers from a 48+ hour run. Building early means the final numbers are a re-run of three commands, and the label means a half-finished run can't be mistaken for the result.
+- **The run window** starts at the first stats row with pipeline fields, so the capture-only stage (raw logs, no tables) is left out. Socket message counts, drops and checksum totals come from stats rows (counters restart with each process, so the last row of every process is added up); row counts, lag and anomalies come from Parquet.
+- **Lag percentiles** are exact nearest-rank quantiles over every row in the window (`quantile_disc`), not an average of the per-minute percentiles in the stats rows, which would not be a percentile of anything.
+- **Restarts are reported apart from unplanned disconnects.** A deploy is a `disconnect` with reason `shutdown`; counting it in recovery time would blur what the venues and the network did with what I did.
+- **Report window** ends at the newest stats row, not the wall clock, so a report over pulled data is reproducible.
+- **Charts:** one panel per venue with its own scale where rates differ 20x; never two scales on one axis. Venue colours are fixed (Okabe-Ito, distinct under colour-blindness).
+- **Finding:** in the first 3.5 h the Binance.US BTC-USD mid sat about 2 bps above Coinbase and Kraken (1-minute medians), consistently, not as noise. To check on the full run.
+- **Resume bullets** are printed by `render_readme.py`, not stored in the repo.

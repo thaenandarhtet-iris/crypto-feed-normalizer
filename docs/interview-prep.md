@@ -70,3 +70,14 @@ Fault injection on real data. I took 30 minutes of recorded messages, about 1.7 
 
 **Q: Your pipeline got about twice as fast. How did you find what to change?**
 I measured before touching anything. The throughput benchmark breaks time down by stage, and the Kraken book stage was 12.5 of about 17.7 microseconds per message. A profile showed half of all pipeline time was formatting numbers for the book checksum: every update reprinted all 40 levels, though a typical update changes one or two. Caching each level's printed text, keyed by the size it was printed from, took throughput from about 59,000 to 112,000 messages a second. Then I proved it changed nothing: a replay with the new code reproduced the live output the old code wrote, row for row.
+
+## Phase 5: Live run, report and README
+
+**Why do you call it "observed lag" and not latency?**
+It's my receive time minus the exchange's timestamp, and those are two clocks. Any offset between them is inside the number. I measure the VM's offset against NTP every hour and report it as an error bar (under 1 ms so far); the exchange's own clock error I can't measure, so I don't claim latency.
+
+**How do you know nothing was lost between the socket and the Parquet files?**
+Three checks that don't depend on each other. The writer counts every row it drops and each drop becomes a `queue_drop` anomaly, and the benchmark compares the two totals. Stats rows count socket messages and Parquet holds the rows, from separate code paths. And a replay of the raw log must rebuild the live tables exactly, so a row missing from live would show up as a mismatch.
+
+**Your first outage lasted 29.5 s on Kraken and 7 s elsewhere. Why, and what did you change?**
+The reconnect itself took under 2 s on every venue. The rest was detection: Kraken's dead connection was only noticed by a 30 s silence timeout. Kraken and Coinbase heartbeat every second and the longest normal gap I measured was 1.36 s, so I cut the timeout to 5 s. I kept Binance.US at 120 s because it has no heartbeat and quiet gaps there are normal.

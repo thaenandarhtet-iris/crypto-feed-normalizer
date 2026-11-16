@@ -57,6 +57,10 @@ def live_section(live: dict) -> list[str]:
                 f"{live['queue_drops']} ({live['unreported_drops']} unreported)",
             ],
             [
+                "Planned restarts (deploys), each recorded as a disconnect",
+                max(v["disconnects"]["restarts"] for v in live["venues"].values()),
+            ],
+            [
                 "Kraken book updates checked against the exchange CRC32",
                 f"{kraken.get('ok', 0):,} matched, {kraken.get('mismatch', 0)} mismatched",
             ],
