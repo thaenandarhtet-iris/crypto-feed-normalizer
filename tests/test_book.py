@@ -80,3 +80,18 @@ def test_checksum_formats_tiny_sizes_as_fixed_point():
     book = Book(depth=10)
     book.apply(BookUpdate("kraken", "X-USD", 0, 0, True, ((1.5, 6e-07),), ((1.6, 1.0),), 0))
     assert book.checksum(1, 8) == zlib.crc32(b"16100000000" + b"1560")
+
+
+def test_cached_level_text_matches_a_fresh_book_after_changes():
+    def fresh_checksum(book: Book, places=(1, 8)) -> int:
+        copy = Book(book.depth, dict(book.bids), dict(book.asks))
+        return copy.checksum(*places)
+
+    book = Book(depth=10)
+    book.apply(BookUpdate("kraken", "X-USD", 0, 0, True, ((1.5, 2.0),), ((1.6, 1.0),), 0))
+    book.checksum(1, 8)
+    book.apply(BookUpdate("kraken", "X-USD", 0, 0, False, ((1.5, 3.0),), ((1.6, 0.0),), 0))
+    book.apply(BookUpdate("kraken", "X-USD", 0, 0, False, (), ((1.7, 4.0),), 0))
+    assert book.checksum(1, 8) == fresh_checksum(book)
+    # New instrument precision: cached text from the old precision must not be reused.
+    assert book.checksum(2, 6) == fresh_checksum(book, (2, 6))

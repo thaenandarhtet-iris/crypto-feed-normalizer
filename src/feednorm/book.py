@@ -22,6 +22,9 @@ class Book:
     depth: int
     bids: dict[float, float] = field(default_factory=dict)
     asks: dict[float, float] = field(default_factory=dict)
+    _places: tuple[int, int] | None = None
+    # (asks, bids): price -> (qty, checksum text for the level)
+    _text: tuple[dict, dict] = field(default_factory=lambda: ({}, {}))
 
     def apply(self, upd: BookUpdate) -> None:
         if upd.snapshot:
@@ -41,10 +44,32 @@ class Book:
                     del side[price]
 
     def checksum(self, price_places: int, qty_places: int) -> int:
-        asks = sorted(self.asks.items())[:10]
-        bids = sorted(self.bids.items(), reverse=True)[:10]
-        text = "".join(_digits(p, price_places) + _digits(q, qty_places) for p, q in asks + bids)
-        return zlib.crc32(text.encode())
+        # Printing 40 numbers per update was about half of all pipeline time, while a typical
+        # update changes one or two levels. Each level's text is cached with the qty it was
+        # printed from, so only changed levels are printed again.
+        places = (price_places, qty_places)
+        if places != self._places:
+            self._places = places
+            self._text = ({}, {})
+        parts = []
+        for side, text, best_first in (
+            (self.asks, self._text[0], False),
+            (self.bids, self._text[1], True),
+        ):
+            for price in sorted(side, reverse=best_first)[:10]:
+                qty = side[price]
+                cached = text.get(price)
+                if cached is None or cached[0] != qty:
+                    cached = text[price] = (
+                        qty,
+                        _digits(price, price_places) + _digits(qty, qty_places),
+                    )
+                parts.append(cached[1])
+            if len(text) > 4 * self.depth:
+                # Drop text for levels that left the book so the cache stays small.
+                for price in [p for p in text if p not in side]:
+                    del text[price]
+        return zlib.crc32("".join(parts).encode())
 
     def top(self) -> tuple[float, float, float, float] | None:
         if not self.bids or not self.asks:
