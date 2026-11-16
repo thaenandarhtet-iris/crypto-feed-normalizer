@@ -27,6 +27,28 @@ def run(config: ConfigOpt = DEFAULT_PATH, data: DataOpt = Path("data")):
 
 
 @app.command()
+def replay(
+    raw: Annotated[Path, typer.Option(help="Data root holding raw/venue=.../*.jsonl.zst")],
+    out: Annotated[Path, typer.Option(help="Output root for the replayed Parquet tables")],
+    config: ConfigOpt = DEFAULT_PATH,
+    venue: Annotated[list[str] | None, typer.Option(help="Only these venues")] = None,
+):
+    """Run recorded raw messages through the live pipeline, in recorded order, into OUT."""
+    from feednorm.replay import replay as run_replay
+
+    if out.exists() and any(out.iterdir()):
+        typer.echo(f"{out} is not empty; replay writes new files beside old ones", err=True)
+        raise typer.Exit(2)
+    start = time.perf_counter()
+    pipeline = run_replay(load_config(config), raw, out, venue)
+    elapsed = time.perf_counter() - start
+    for v, c in pipeline.counts.items():
+        if c.records:
+            typer.echo(f"{v}: {dict(c.records)}, anomalies {dict(c.anomalies) or 0}")
+    typer.echo(f"replayed in {elapsed:.1f} s")
+
+
+@app.command()
 def status(data: DataOpt = Path("data")):
     """Latest stats row per venue, raw bytes captured today and disk use."""
     rows = read_latest_rows(data)
