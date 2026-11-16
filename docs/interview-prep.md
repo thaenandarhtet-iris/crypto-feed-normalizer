@@ -48,3 +48,14 @@ Each one says it differently. Coinbase's `side` on a match is the maker's side, 
 
 **Q: Why is your parser a pure function, and what does it do with a message it doesn't recognise?**
 Pure means the same message and receive timestamp always give the same records: no clock reads, no state. That's what lets a replay of the raw log reproduce live output byte for byte, and it makes parsers trivial to test. Anything stateful, like checking trade-ID gaps or building the Kraken book, happens after parsing. A message type it doesn't know comes back as an `unknown` control record with its type, so it's counted and logged, never silently dropped. Run over a full live hour, 3 million messages, there were zero unknowns and zero parse errors.
+
+## Phase 3: Quality checks, Kraken book, Parquet writer
+
+**Q: How do you know your Kraken order book is right?**
+Kraken sends a CRC32 checksum of its top 10 levels with every update. After applying each update I build the same string from my book (prices and sizes printed at the pair's precision, decimal points and leading zeros stripped) and compare. Over the first 2.4 live hours that was 6.3 million updates, all matching. If one doesn't match, I stop publishing quotes for that pair, record a `book_checksum_mismatch` anomaly, and resubscribe that one pair to get a fresh snapshot, without dropping the connection for the other nine.
+
+**Q: How did you choose the stale-quote thresholds?**
+From the data, not the spec. The spec said 10 s for BTC. On Binance.US that fired 373 times in 2.4 hours, and every one was a quiet book: bookTicker only sends changes, and thin books went over two minutes without one in normal trading. On Kraken the longest gap for BTC was 5 s. So I measured the longest gap per venue and symbol and set the threshold at about twice that, which gave zero false alarms on the same data. Coinbase isn't checked at all, because its ticker only fires on trades, so silence there means no trading, not stale data. I'll re-check the thresholds on the full week, since nights are quieter.
+
+**Q: Why one Parquet file per hour instead of one per batch?**
+Small files. About 40 partitions are active at once, so a file every 5 seconds would be around 30,000 files an hour, which slows every query and compresses badly. Instead each partition has an open file that gets 5,000-row row groups, and the file is renamed into place when its hour ends. Readers never see a partial file, because it's a hidden `.tmp` until the rename. The trade-off is that a crash loses that hour's Parquet, but the raw log still has every message, and a replay rebuilds the hour exactly. The raw log is the source of truth, and Parquet is a rebuildable view of it.

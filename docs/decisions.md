@@ -159,3 +159,36 @@ Consequences for the design:
 
 ## 2026-11-16: Parsers checked against a live hour
 - `scripts/parse_check.py` on hour 19 UTC from the VM: Coinbase 361,926, Kraken 2,532,485 and Binance.US 98,975 messages, all parsed with 0 unknown types and 0 errors. Coinbase produced exactly one BBO per trade (162,963 each), confirming its ticker fires per match. Parse alone runs at about 300k-460k msgs/s on one laptop core, so parsing isn't the bottleneck at a live peak near 1,100 msgs/s. Phase 4 benchmarks the whole pipeline properly.
+
+## 2026-11-16: One Parquet file per table, venue, symbol and hour
+- **Decision:** rows go into an open file per (table, venue, symbol, UTC hour) as zstd row groups of 5,000 rows; the file is written as a hidden `.tmp` and renamed into place with `os.replace()` when its hour closes (when the venue moves past it, on a 60 s timer, or at shutdown). `batch_seconds` is gone from config.
+- **Alternatives:** SPEC's new file per batch of 5,000 rows or 5 s.
+- **Why:** about 40 partitions are active at once (10 symbols, 3 venues, trades/bbo/book), so a file per 5 s batch makes roughly 30,000 small files an hour and 5M over the run, which slows DuckDB scans and wastes compression on tiny files. Hourly files keep the same guarantee that a reader never sees a partial file. The cost: a crash loses the unclosed hour's Parquet, but the raw log still has every message (at most 1 s lost) and replay rebuilds that hour exactly, so nothing is lost for good.
+
+## 2026-11-16: No seq_gap check
+- **Decision:** `seq_gap` is not emitted. Trade gaps use trade IDs; book integrity uses the Kraken checksum; Binance.US `u` is checked for going backwards (`out_of_order`), not for jumps.
+- **Why:** Phase 1 found no consecutive sequence number on any subscribed channel: Coinbase `sequence` is shared across channels, Binance.US `u` skips by design (only top-of-book changes are sent), Kraken v2 has none. A gap check on them would fire on every message.
+
+## 2026-11-16: Anomaly types added to SPEC's list
+- `book_checksum_mismatch` (error): the rebuilt Kraken book disagrees with Kraken's CRC32. The pair stops producing BBOs and is resubscribed for a fresh snapshot.
+- `parse_error` (error): JSON that doesn't decode, or a known message type with a missing or malformed field. Recorded with the first 300 characters, then skipped.
+- `venue_error` (error): the venue itself sent an error, such as a rejected subscription.
+- Severity is fixed per type in `quality.SEVERITY`.
+
+## 2026-11-16: How episodes and disconnects become rows
+- **Crossed and locked books, stale quotes:** one row per episode, written when it ends, with `start_ts`, `end_ts` and the number of updates, instead of one row per quote. A disconnect or shutdown closes open episodes with `end_ts` null.
+- **Stale quote** is measured on the next BBO (or at disconnect, up to the venue's last message), so a feed that goes completely silent is one `disconnect`, not ten stale quotes.
+- **Disconnect:** starts at the last message before the drop and ends at the first message after reconnecting. A shutdown is also a `disconnect` (reason `shutdown`, `end_ts` null); the live-run summary pairs it with the next process's first message.
+- **State resets:** a disconnect resets trade-ID, ordering, staleness and book state, so missed trades show up once, as the disconnect. A `connected` event with `attempt=0` marks a new process and resets everything, so replay matches live even after a crash with no shutdown event.
+- **Determinism:** no check reads the clock. Every time comes from `recv_ts` or the message, and JSON details are written with sorted keys. `queue_drop` is the only live-only anomaly.
+
+## 2026-11-16: Stale-quote thresholds tuned per venue
+- **Decision:** Kraken 15 s for BTC, ETH and SOL and 60 s for other pairs; Binance.US 300 s; Coinbase not checked. One config table per venue; a venue without one isn't checked.
+- **Alternatives:** SPEC's 10 s for BTC/ETH and 30 s for SOL on every venue.
+- **Why:** measured on 2.4 h of live BBOs (2026-11-15 18:30-21:00 UTC), the longest gap between Kraken BBO changes was 5.2 s (BTC), 6.8 s (ETH) and 6.7 s (SOL), and up to 30 s on thin pairs (XLM). Binance.US bookTicker only sends changes, and quiet books went up to 131 s (AVAX) and 41 s (BTC) without one; SPEC's thresholds raised 373 stale quotes in 2.4 h there, all normal quiet. Thresholds are about twice the longest gap seen, so a stale quote means something abnormal. With them, the same 2.4 h gives 0 stale quotes. Re-check on the 7-day data, since nights may be quieter.
+- **Outliers kept at 1%:** the same 2.4 h raised 16 outlier trades, all real: one Coinbase ADA order walked the book 1.1% in a single matching event (11 fills), and Binance.US AVAX printed 1.2% through a thin book (5 trades).
+
+## 2026-11-16: Replay of the first 2.4 live hours through the pipeline
+- 6,308,785 Kraken book updates rebuilt and checked against Kraken's CRC32: 6,308,785 matched, 0 mismatches, 0 unchecked, across 3 process restarts.
+- Coinbase 585,950 trades and 585,990 BBOs; Kraken 32,074 trades; Binance.US 3,608 trades and 217,917 BBOs.
+- Anomalies after tuning: 3 disconnects per venue (the setup restarts), 16 outlier trades; no trade-ID gaps, crossed books, ordering problems or clock skew.

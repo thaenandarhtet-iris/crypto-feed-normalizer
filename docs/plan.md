@@ -103,13 +103,13 @@ Pulls the connector and raw log forward from Phases 2-3.
 - **CHECKPOINT 2:** 3 interview Q&As
 
 ### Phase 3: Quality, L2 book, writer, metrics (~6 h)
-- [ ] `quality.py`: trade_id_gap, seq_gap, stale_quote, crossed_book, locked_book, out_of_order, outlier_trade, clock_skew, disconnect, unknown_message_type, queue_drop; one small function each with direct tests; clean streams give zero anomalies
-- [ ] Sequence state resets after reconnect (no false gap), tested
-- [ ] `book.py`: Kraken top-10 book from snapshot plus deltas, CRC32 check per update, `book_checksum_mismatch` anomaly, resync from a fresh snapshot; tests on captured fixtures, including a corrupted one
-- [ ] `writer.py`: batch 5,000 rows or 5 s, `.tmp` then `os.replace()`, zstd Parquet, partitions `table/venue=/symbol=/date=/hour=/`, tables trades, bbo, book_l2, anomalies, stats
-- [ ] Bounded queue: when full, count the drop and emit `queue_drop`; never block the read loop indefinitely
-- [ ] Graceful SIGINT/SIGTERM flush, tested
-- [ ] `metrics.py`: msgs/sec per venue, lag p50/p95/p99, queue depth, reconnects, drops, checksum results
+- [x] `quality.py`: trade_id_gap, seq_gap, stale_quote, crossed_book, locked_book, out_of_order, outlier_trade, clock_skew, disconnect, unknown_message_type, queue_drop; one small function each with direct tests; clean streams give zero anomalies
+- [x] Sequence state resets after reconnect (no false gap), tested
+- [x] `book.py`: Kraken top-10 book from snapshot plus deltas, CRC32 check per update, `book_checksum_mismatch` anomaly, resync from a fresh snapshot; tests on captured fixtures, including a corrupted one
+- [x] `writer.py`: batch 5,000 rows or 5 s, `.tmp` then `os.replace()`, zstd Parquet, partitions `table/venue=/symbol=/date=/hour=/`, tables trades, bbo, book_l2, anomalies, stats
+- [x] Bounded queue: when full, count the drop and emit `queue_drop`; never block the read loop indefinitely
+- [x] Graceful SIGINT/SIGTERM flush, tested
+- [x] `metrics.py`: msgs/sec per venue, lag p50/p95/p99, queue depth, reconnects, drops, checksum results
 - [ ] 1-hour local run; DuckDB sanity summary
 - **CHECKPOINT 3:** DuckDB summary of the 1-hour run, 3 interview Q&As
 
