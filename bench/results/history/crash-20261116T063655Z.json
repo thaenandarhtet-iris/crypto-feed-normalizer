@@ -1,0 +1,43 @@
+{
+  "bench": "crash",
+  "corrupt_files": 0,
+  "git": "9877969",
+  "killed": 2,
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "max_rows_missing": 8953023,
+  "partial_or_wrong_partitions": 0,
+  "raw_root": "data/live",
+  "reference_partitions": 209,
+  "reference_rows": 9467895,
+  "reference_seconds": 71.2,
+  "run_at": "2026-11-16T06:36:55+00:00",
+  "runs": 2,
+  "seed": 3,
+  "trials": [
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 17.7,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 8953023,
+      "tmp_files_left": 52,
+      "visible_partitions": 40,
+      "visible_rows": 514872
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 39.2,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "bench": "crash",
+  "corrupt_files": 0,
+  "git": "25e724b",
+  "killed": 19,
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "max_rows_missing": 9278949,
+  "partial_or_wrong_partitions": 0,
+  "raw_root": "data/live",
+  "reference_partitions": 209,
+  "reference_rows": 9467895,
+  "reference_seconds": 72.0,
+  "run_at": "2026-11-16T06:50:47+00:00",
+  "runs": 20,
+  "seed": 3,
+  "trials": [
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 17.89,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 8953023,
+      "tmp_files_left": 52,
+      "visible_partitions": 40,
+      "visible_rows": 514872
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 39.63,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 27.26,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 43.87,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 45.42,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 5.65,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 8953023,
+      "tmp_files_left": 21,
+      "visible_partitions": 40,
+      "visible_rows": 514872
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 1.93,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 9278949,
+      "tmp_files_left": 21,
+      "visible_partitions": 20,
+      "visible_rows": 188946
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 60.45,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 19.41,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 17.63,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 8953023,
+      "tmp_files_left": 52,
+      "visible_partitions": 40,
+      "visible_rows": 514872
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": true,
+      "kill_after_s": 71.68,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 0,
+      "tmp_files_left": 0,
+      "visible_partitions": 209,
+      "visible_rows": 9467895
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 34.38,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 60.38,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 34.81,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 46.37,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 11.69,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 8953023,
+      "tmp_files_left": 52,
+      "visible_partitions": 40,
+      "visible_rows": 514872
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 46.07,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 62.62,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 38.14,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 7447036,
+      "tmp_files_left": 52,
+      "visible_partitions": 70,
+      "visible_rows": 2020859
+    },
+    {
+      "corrupt_files": 0,
+      "finished_before_kill": false,
+      "kill_after_s": 53.62,
+      "partitions_not_matching_reference": 0,
+      "rows_missing": 4241722,
+      "tmp_files_left": 52,
+      "visible_partitions": 100,
+      "visible_rows": 5226173
+    }
+  ]
+}
