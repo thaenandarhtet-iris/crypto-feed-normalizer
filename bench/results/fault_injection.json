@@ -107,7 +107,7 @@
       "recall": 1.0
     }
   },
-  "git": "4f83e56",
+  "git": "66457e6",
   "injected": 420,
   "k_per_type": 100,
   "machine": {
@@ -120,6 +120,6 @@
   "minutes": 30.0,
   "raw_root": "data/sample",
   "recall": 1.0,
-  "run_at": "2026-11-16T06:34:09+00:00",
+  "run_at": "2026-11-16T07:03:17+00:00",
   "seed": 11
 }

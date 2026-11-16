@@ -29,7 +29,7 @@
     "zstd_raw_log": 27.8
   },
   "data_root": "data/sample",
-  "git": "be06ffd",
+  "git": "66457e6",
   "machine": {
     "cpu": "Apple M4",
     "cpus": 10,
@@ -37,10 +37,10 @@
     "python": "3.12.16"
   },
   "messages": 3575805,
-  "parquet_root": "data/sample-replay",
+  "parquet_root": "data/replay",
   "ratio_json_to_parquet": 7.85,
   "ratio_json_to_zstd": 7.17,
-  "run_at": "2026-11-16T06:24:00+00:00",
+  "run_at": "2026-11-16T07:01:39+00:00",
   "tables": {
     "anomalies": {
       "bytes": 8426,

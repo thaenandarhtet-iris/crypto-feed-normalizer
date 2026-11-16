@@ -1,20 +1,20 @@
 {
   "bench": "throughput",
   "breakdown_seconds": {
-    "book_quality": 3.615,
-    "decode": 0.275,
-    "parse": 1.281,
-    "read": 0.551,
-    "write": 1.874
+    "book_quality": 3.607,
+    "decode": 0.274,
+    "parse": 1.27,
+    "read": 0.542,
+    "write": 1.772
   },
   "breakdown_us_per_msg": {
-    "book_quality": 4.55,
-    "decode": 0.35,
-    "parse": 1.61,
-    "read": 0.69,
-    "write": 2.36
+    "book_quality": 4.54,
+    "decode": 0.34,
+    "parse": 1.6,
+    "read": 0.68,
+    "write": 2.23
   },
-  "git": "68c9169-dirty",
+  "git": "66457e6",
   "json_mb": 158.2,
   "machine": {
     "cpu": "Apple M4",
@@ -29,17 +29,17 @@
     "kraken": 726023
   },
   "minutes": 15.0,
-  "msgs_per_s_full": 112771,
-  "msgs_per_s_full_with_read": 104595,
+  "msgs_per_s_full": 114734,
+  "msgs_per_s_full_with_read": 106404,
   "orjson_speedup_vs_json": 3.03,
   "raw_root": "data/sample",
-  "run_at": "2026-11-16T06:22:50+00:00",
+  "run_at": "2026-11-16T07:01:37+00:00",
   "runs": 5,
   "seconds": {
-    "decode_json": 0.833,
-    "decode_orjson": 0.275,
-    "full": 7.044,
-    "parse": 1.281,
-    "pipeline": 5.17
+    "decode_json": 0.831,
+    "decode_orjson": 0.274,
+    "full": 6.924,
+    "parse": 1.27,
+    "pipeline": 5.151
   }
 }
