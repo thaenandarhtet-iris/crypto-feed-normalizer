@@ -202,3 +202,9 @@ Consequences for the design:
 - About 10% of one laptop core and 105 MB RSS at about 1,070 msgs/s.
 - Disk for the hour: raw zstd 98.8 MB, book Parquet 70.7 MB, BBO 19.7 MB, trades 2.4 MB.
 - Replaying the hour's raw log through the same pipeline reproduced all four tables (4.76M rows) exactly, compared by row count and an order-independent hash of every row. Phase 4 turns this into the determinism benchmark.
+
+## 2026-11-16: Phase 3.5, full pipeline live on the VM
+- Redeployed at 05:03:35 UTC (git 611e311). **The 7-day run starts here and ends 2026-11-23 05:03 UTC.** The capture-only stage before it (2026-11-15 18:41 to 2026-11-16 05:03, 10.4 h, about 37M raw messages, 0 reconnects) stays in the raw log and can be replayed into Parquet.
+- First full minute on the VM: Kraken 951 msgs/s, 164,081 of 164,081 book checksums matched, 0 drops, 0 anomalies, queue depth 0. Observed lag p50/p99: Coinbase trade 51.7/166.8 ms, Kraken trade 85.4/143.6 ms and book 81.5/171.8 ms, Binance.US trade 51.6/58.4 ms (15 trades).
+- CPU: about 20% of one vCPU averaged over 10 samples (range 9-33%), up from about 11% capture-only; memory 83 MB. That is about 10% of the VM's two vCPUs. The VM's **CPU Credits Remaining** metric in the Azure portal shows whether this stays under the burstable baseline; if credits trend down, resize to a non-burstable size (a restart, logged as a disconnect).
+- Disk: Parquet adds about 95 MB/h (local run: book 71 MB, BBO 20 MB, trades 2 MB) to the 2.6 GB/day raw log, about 4.9 GB/day in all. 7 days is about 35 GB on top of 6 GB used, about 67% of the 61 GB disk, under the 80% alert.
