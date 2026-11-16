@@ -4,6 +4,7 @@ Usage: uv run python scripts/run_summary.py data/local-run
 """
 
 import sys
+from pathlib import Path
 
 import duckdb
 
@@ -47,9 +48,12 @@ def main(root: str) -> None:
         select venue, count(*) filter (where bid_px > ask_px) crossed,
                count(*) filter (where bid_px = ask_px) locked, count(*) total
         from {pq('bbo')} group by venue order by venue""")
-    show("Anomalies", f"""
-        select venue, type, severity, count(*) AS n from {pq('anomalies')}
-        group by all order by venue, n desc""")
+    if not any(Path(root, "anomalies").rglob("*.parquet")):
+        print("\nAnomalies\nnone recorded")
+    else:
+        show("Anomalies", f"""
+            select venue, type, severity, count(*) AS n from {pq('anomalies')}
+            group by all order by venue, n desc""")
     show("Cross-venue BTC-USD mid, 1-minute medians, spread between venues (bps)", f"""
         with m as (
             select venue, time_bucket(interval 1 minute, make_timestamp(recv_ts // 1000)) AS bucket,
