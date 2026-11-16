@@ -34,3 +34,6 @@ Pings prove the TCP connection is alive, not that the feed is. A venue can keep 
 
 **Q: How would you know the run died at 2 a.m. on day 3?**
 A dead-man's switch: the service pings healthchecks.io every 5 minutes, or pings `/fail` with the reason if a venue has been silent for 5 minutes or the disk is 80% full. If the process, the container or the VM dies, the pings just stop, and healthchecks.io emails me after a 10-minute grace period. The alert doesn't depend on the broken thing being able to report itself.
+
+**Q: Tell me about a bug you caught before it hit production.**
+On deploy day the health-check URL in the server's config was still a placeholder. My ping code caught network errors, but a value that isn't a URL makes `urlopen` raise `ValueError`, so the first health check five minutes in would have crashed the whole service. Docker would then have restarted it in a loop, cutting a gap into the data every few minutes. I caught it by checking the config's prefix on the server before trusting the deploy, then moved validation to startup so a bad value turns pings off with a logged error instead of failing later in a timer. The general lesson: validate configuration once, where it enters, and keep optional features from being able to stop the core job.
