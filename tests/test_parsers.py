@@ -2,30 +2,13 @@
 
 import re
 from decimal import Decimal
-from pathlib import Path
 
-import orjson
 import pytest
+from captured import first, recorded
 
 from feednorm.config import load_config
 from feednorm.models import BBO, BookUpdate, Control, Trade
 from feednorm.venues import VENUES, binanceus, coinbase, kraken
-
-FIXTURES = Path(__file__).parent / "fixtures"
-
-
-def recorded(venue: str) -> list[tuple[int, str, dict]]:
-    """(recv_ts, raw text, decoded message) for every market message in a fixture."""
-    out = []
-    for line in (FIXTURES / f"{venue}.jsonl").open("rb"):
-        rec = orjson.loads(line)
-        if "raw" in rec:
-            out.append((rec["recv_ts"], rec["raw"], orjson.loads(rec["raw"])))
-    return out
-
-
-def first(venue: str, pred) -> tuple[int, dict]:
-    return next((ts, m) for ts, _, m in recorded(venue) if pred(m))
 
 
 @pytest.mark.parametrize("venue", list(VENUES))
