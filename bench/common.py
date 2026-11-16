@@ -28,11 +28,10 @@ def machine() -> dict:
 
 def git_sha() -> str:
     out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-    # Result files written by an earlier bench in the same session don't change the code.
-    dirty = (
-        subprocess.run(["git", "diff", "--quiet", "HEAD", "--", ".", ":!bench/results"]).returncode
-        != 0
-    )
+    # Dirty means uncommitted changes to anything that can change a result: code, config and
+    # the lock file. Docs and result files written by an earlier bench don't count.
+    paths = ["src", "bench", "config", "pyproject.toml", "uv.lock", ":!bench/results"]
+    dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *paths]).returncode != 0
     return out.stdout.strip() + ("-dirty" if dirty else "")
 
 
