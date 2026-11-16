@@ -92,7 +92,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - [x] healthchecks.io ping every 5 min, plus disk above 80% alert
 - [x] `Dockerfile`, `docker-compose.yml` (`restart: unless-stopped`, mounted data volume)
 - [x] `docs/deploy.md`: Azure for Students VM in West US 2 (B2as_v2, 64 GiB, no card), SSH-only inbound, auto-shutdown off, `make status`
-- [ ] You create the VM and start capture; confirm the first hour of raw files on the VM
+- [x] You create the VM and start capture; confirm the first hour of raw files on the VM
 - **CHECKPOINT 1.5:** capture running, `make status` output, 3 interview Q&As
 
 ### Phase 2: Models and parsers (~3 h)

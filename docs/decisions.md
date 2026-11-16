@@ -128,3 +128,10 @@ Consequences for the design:
 - **Decision:** the VM runs in West US 2 on Standard_B2as_v2 (2 vCPU, 8 GiB, $0.0752/hour, about $38 for 17 days with disk and IP). SSH is open only to the laptop's IP; password and root login are off.
 - **Alternatives:** East US (closest to the venues) and Canada Central.
 - **Why:** the Azure for Students region policy allows only Belgium Central, Canada Central, West US, France Central and West US 2, and only West US 2 offered any 2 vCPU size to this subscription. East US was refused at Create with `RequestDisallowedByAzure`. West US 2 adds roughly 60-70 ms of network path to the Virginia-hosted venues, so observed lag is reported with the region named; it shifts the level of the lag distribution, not its gaps or tails. Clock on the VM at setup: chrony on PHC0, offset about 5 us.
+
+## 2026-11-16: Checkpoint 1.5 on the VM
+- Capture started 2026-11-15 18:41 UTC (git a720dec) after three restarts between 18:30 and 18:41 while setting up health pings; each is logged as a shutdown and reconnect.
+- Hour 19 UTC read back from the VM: Coinbase 361,926, Kraken 2,532,485, Binance.US 98,975 messages, each a single file spanning 60.0 minutes with no bad frames. Largest gap between messages 1.34 s, 1.27 s and 4.85 s.
+- First 7.8 h: 0 reconnects on any venue, NTP offset against time.google.com between -0.5 and +0.3 ms.
+- Raw log rate on the VM is about 2.6 GB/day (hours 20-01 UTC), above the 1.7 GB/day laptop estimate because Kraken's book rate rose into the US evening and Asia open. 12 days to the end of Phase 4 is about 31 GB of the 61 GB disk. Re-check at Phase 3.5; Azure disks can be grown in place if needed.
+- First healthchecks.io ping 18:46 UTC. A placeholder `HC_PING_URL` would have crashed the service at its first health check (urlopen raises ValueError, which the ping only caught for network errors); it is now rejected at startup.
