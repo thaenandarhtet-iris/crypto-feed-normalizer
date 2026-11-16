@@ -5,7 +5,7 @@
     "coinbase": 1794805415729698762,
     "kraken": 1794805415546475429
   },
-  "git": "7890f3d-dirty",
+  "git": "68c9169-dirty",
   "hours": [
     498557
   ],
@@ -20,7 +20,7 @@
   "mismatches": [],
   "replay_root": "data/sample-replay",
   "rows_compared": 4164456,
-  "run_at": "2026-11-16T06:14:05+00:00",
+  "run_at": "2026-11-16T06:23:31+00:00",
   "tables": {
     "anomalies": {
       "mismatched_partitions": 0,

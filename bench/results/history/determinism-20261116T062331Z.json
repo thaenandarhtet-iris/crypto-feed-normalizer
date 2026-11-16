@@ -1,0 +1,50 @@
+{
+  "bench": "determinism",
+  "compared_from_ns": {
+    "binanceus": 1794805415645839407,
+    "coinbase": 1794805415729698762,
+    "kraken": 1794805415546475429
+  },
+  "git": "68c9169-dirty",
+  "hours": [
+    498557
+  ],
+  "identical": true,
+  "live_root": "data/sample",
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "mismatches": [],
+  "replay_root": "data/sample-replay",
+  "rows_compared": 4164456,
+  "run_at": "2026-11-16T06:23:31+00:00",
+  "tables": {
+    "anomalies": {
+      "mismatched_partitions": 0,
+      "partitions": 0,
+      "rows_live": 0,
+      "rows_replay": 0
+    },
+    "bbo": {
+      "mismatched_partitions": 0,
+      "partitions": 30,
+      "rows_live": 1079988,
+      "rows_replay": 1079988
+    },
+    "book": {
+      "mismatched_partitions": 0,
+      "partitions": 10,
+      "rows_live": 2999312,
+      "rows_replay": 2999312
+    },
+    "trades": {
+      "mismatched_partitions": 0,
+      "partitions": 29,
+      "rows_live": 85156,
+      "rows_replay": 85156
+    }
+  }
+}
