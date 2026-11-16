@@ -1,0 +1,101 @@
+{
+  "baseline_anomalies": {},
+  "bench": "fault_injection",
+  "caught": 136,
+  "false_positives": 0,
+  "fault_types": 6,
+  "faults": {
+    "corrupted_book_level": {
+      "baseline_anomalies_missing": 0,
+      "caught": 10,
+      "expected_anomaly": "book_checksum_mismatch",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 10,
+      "injected_by_venue": {
+        "kraken": 10
+      },
+      "recall": 1.0
+    },
+    "crossed_quote": {
+      "baseline_anomalies_missing": 0,
+      "caught": 30,
+      "expected_anomaly": "crossed_book",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 30,
+      "injected_by_venue": {
+        "binanceus": 25,
+        "coinbase": 5
+      },
+      "recall": 1.0
+    },
+    "dropped_trade": {
+      "baseline_anomalies_missing": 0,
+      "caught": 29,
+      "expected_anomaly": "trade_id_gap",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 29,
+      "injected_by_venue": {
+        "binanceus": 2,
+        "coinbase": 25,
+        "kraken": 2
+      },
+      "recall": 1.0
+    },
+    "outlier_print": {
+      "baseline_anomalies_missing": 0,
+      "caught": 30,
+      "expected_anomaly": "outlier_trade",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 30,
+      "injected_by_venue": {
+        "coinbase": 29,
+        "kraken": 1
+      },
+      "recall": 1.0
+    },
+    "stale_quote": {
+      "baseline_anomalies_missing": 0,
+      "caught": 10,
+      "expected_anomaly": "stale_quote",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 10,
+      "injected_by_venue": {
+        "binanceus": 10
+      },
+      "recall": 1.0
+    },
+    "timestamp_regression": {
+      "baseline_anomalies_missing": 0,
+      "caught": 27,
+      "expected_anomaly": "out_of_order",
+      "false_positive_types": {},
+      "false_positives": 0,
+      "injected": 30,
+      "injected_by_venue": {
+        "coinbase": 27,
+        "kraken": 3
+      },
+      "recall": 0.9
+    }
+  },
+  "git": "4f83e56",
+  "injected": 139,
+  "k_per_type": 30,
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "messages": 1743183,
+  "minutes": 30.0,
+  "raw_root": "data/sample",
+  "recall": 0.9784,
+  "run_at": "2026-11-16T06:26:40+00:00",
+  "seed": 7
+}
