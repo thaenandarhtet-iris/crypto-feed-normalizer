@@ -106,3 +106,30 @@ async def test_failed_connects_escalate_backoff():
     assert "connect_failed" in sink.names()
     assert [w["attempt"] for w in waits()[:3]] == [1, 2, 3]
     assert all(w["delay_s"] <= FAST["cap_s"] for w in waits())
+
+
+async def test_outbox_messages_are_sent_on_the_open_connection():
+    received = []
+
+    async def handler(ws):
+        async for raw in ws:
+            received.append(orjson.loads(raw))
+            if len(received) == 1:
+                await ws.send('{"n":"ready"}')
+
+    async with serve(handler, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        sink = RecordingSink()
+        outbox = asyncio.Queue()
+        task = asyncio.create_task(
+            run_venue("test", f"ws://127.0.0.1:{port}", SUB, FAST, sink, random.Random(0), outbox)
+        )
+        async with asyncio.timeout(5):
+            while '{"n":"ready"}' not in sink.names():
+                await asyncio.sleep(0.01)
+            outbox.put_nowait({"method": "resync"})
+            while len(received) < 2:
+                await asyncio.sleep(0.01)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+    assert received == [SUB[0], {"method": "resync"}]
