@@ -37,14 +37,27 @@ def status(data: DataOpt = Path("data")):
     typer.echo(f"git {rows[0]['git_sha']}, ntp offset {rows[0]['ntp_offset_ms']} ms")
     typer.echo(
         f"{'venue':<10} {'row age':>8} {'msgs/s':>8} {'total':>12} {'last msg':>9} {'reconn':>6}"
+        f" {'drops':>6} {'anoms':>7} {'trade p99':>10}"
     )
     for r in sorted(rows, key=lambda r: r["venue"]):
         row_age = (now - r["ts"]) / 1e9
         last = "never" if r["last_msg_age_s"] is None else f"{r['last_msg_age_s']:.1f}s"
+        p99 = r.get("lag_ms", {}).get("trade", {}).get("p99")
+        p99_text = "-" if p99 is None else f"{p99:.0f} ms"
         typer.echo(
             f"{r['venue']:<10} {row_age:>7.0f}s {r['msgs_per_s']:>8.1f} {r['total_msgs']:>12,} "
-            f"{last:>9} {r['reconnects']:>6}"
+            f"{last:>9} {r['reconnects']:>6} {r.get('queue_drops', 0):>6} "
+            f"{sum(r.get('anomalies', {}).values()):>7} {p99_text:>10}"
         )
+    for r in rows:
+        if r.get("checksum"):
+            c = r["checksum"]
+            typer.echo(
+                f"{r['venue']} book checksums: {c.get('ok', 0):,} ok, "
+                f"{c.get('mismatch', 0)} mismatched, {c.get('unchecked', 0)} unchecked"
+            )
+        if r.get("anomalies"):
+            typer.echo(f"{r['venue']} anomalies: {r['anomalies']}")
     today = f"date={datetime.now(UTC):%Y-%m-%d}"
     raw_bytes = sum(p.stat().st_size for p in (data / "raw").glob(f"venue=*/{today}/*/*"))
     typer.echo(f"raw today: {raw_bytes / 1e9:.2f} GB, disk used: {disk_used_pct(data):.1f}%")
