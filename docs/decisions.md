@@ -135,3 +135,27 @@ Consequences for the design:
 - First 7.8 h: 0 reconnects on any venue, NTP offset against time.google.com between -0.5 and +0.3 ms.
 - Raw log rate on the VM is about 2.6 GB/day (hours 20-01 UTC), above the 1.7 GB/day laptop estimate because Kraken's book rate rose into the US evening and Asia open. 12 days to the end of Phase 4 is about 31 GB of the 61 GB disk. Re-check at Phase 3.5; Azure disks can be grown in place if needed.
 - First healthchecks.io ping 18:46 UTC. A placeholder `HC_PING_URL` would have crashed the service at its first health check (urlopen raises ValueError, which the ping only caught for network errors); it is now rejected at startup.
+
+## 2026-11-16: Parse prices with float(), not Decimal then float
+- **Decision:** `parse()` calls `float()` on the venue's price and size strings and keeps the original price text in `price_raw`.
+- **Alternatives:** SPEC's `Decimal(s)` first, then `float()`.
+- **Why:** Python's `float()` on a decimal string is already correctly rounded, so `float(Decimal(s)) == float(s)` for every input; the Decimal step changes no value and costs time. `test_float_parse_equals_decimal_then_float_on_every_price_and_size` checks this on every price and size string in the Coinbase and Binance.US fixtures. Decimal still matters where formatting matters (the Kraken checksum), which is why that path formats at instrument precision instead.
+
+## 2026-11-16: Kraken `price_raw` is the shortest float repr
+- **Decision:** Kraken trade `price_raw` is `repr(price)`.
+- **Alternatives:** recover the literal text from the raw message (a second JSON parser that keeps number text, or a regex over the raw string).
+- **Why:** Kraken sends JSON numbers, so the text is gone after `orjson.loads`. Its prices have at most 15 significant digits, so `repr` of the float is the same decimal number with trailing zeros dropped (`1895.80` becomes `1895.8`). A test compares `Decimal(repr)` with `Decimal(literal)` for every trade price in the Kraken fixture. The raw log keeps the exact text anyway.
+
+## 2026-11-16: Coinbase `last_match` is a control message, not a trade row
+- **Decision:** `last_match` becomes `Control(kind="last_trade")` with its `trade_id`; it seeds the trade-ID gap check.
+- **Alternatives:** write it as a trade.
+- **Why:** Coinbase sends it on every subscribe, so after a reconnect it repeats a trade that may already be stored, and its lag would be minutes, not milliseconds. Heartbeat `last_trade_id` uses the same Control path.
+
+## 2026-11-16: Records and schemas
+- `BBO.exchange_ts` is nullable because Binance.US bookTicker has no timestamp; its `u` goes in `venue_seq` and orders updates instead.
+- Kraken book messages become `BookUpdate` records (snapshot flag, bid and ask levels, checksum), stored one row per message with list-of-struct level columns. One row per message keeps a replay able to rebuild the book and re-verify every checksum from Parquet alone. Building the book and the Kraken BBO from it is stateful, so it happens after `parse()` (Phase 3).
+- `parse()` takes the decoded message dict, so JSON decoding is timed and handled once in the pipeline. A message of a known type with a missing or malformed field raises `KeyError`, `ValueError` or `TypeError`; Phase 3 catches exactly those per message and records them rather than stopping the feed.
+- Kraken `instrument` updates list only the pairs that changed (7 in hour 19, none for our pairs), so the precision map is merged, not replaced. Kraken `status` arrives every 10 s.
+
+## 2026-11-16: Parsers checked against a live hour
+- `scripts/parse_check.py` on hour 19 UTC from the VM: Coinbase 361,926, Kraken 2,532,485 and Binance.US 98,975 messages, all parsed with 0 unknown types and 0 errors. Coinbase produced exactly one BBO per trade (162,963 each), confirming its ticker fires per match. Parse alone runs at about 300k-460k msgs/s on one laptop core, so parsing isn't the bottleneck at a live peak near 1,100 msgs/s. Phase 4 benchmarks the whole pipeline properly.

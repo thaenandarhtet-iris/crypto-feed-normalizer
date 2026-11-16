@@ -37,3 +37,14 @@ A dead-man's switch: the service pings healthchecks.io every 5 minutes, or pings
 
 **Q: Tell me about a bug you caught before it hit production.**
 On deploy day the health-check URL in the server's config was still a placeholder. My ping code caught network errors, but a value that isn't a URL makes `urlopen` raise `ValueError`, so the first health check five minutes in would have crashed the whole service. Docker would then have restarted it in a loop, cutting a gap into the data every few minutes. I caught it by checking the config's prefix on the server before trusting the deploy, then moved validation to startup so a bad value turns pings off with a logged error instead of failing later in a timer. The general lesson: validate configuration once, where it enters, and keep optional features from being able to stop the core job.
+
+## Phase 2: Models and parsers
+
+**Q: Your spec said to parse prices with Decimal and then convert to float. Why didn't you?**
+Because it changes nothing. Python's `float()` on a decimal string is correctly rounded, the same nearest double that `float(Decimal(s))` gives, so the Decimal step only costs time. I didn't take that on faith: a test checks `float(s) == float(Decimal(s))` on every price and size string in the captured fixtures. I keep the original text in `price_raw` for audits. Decimal does matter where formatting matters: Kraken's book checksum is built from printed numbers, and `str(Decimal)` switches to scientific notation below 1e-6, which broke 3.5% of checksums until I formatted at the pair's precision.
+
+**Q: How do you get the aggressor side from each venue?**
+Each one says it differently. Coinbase's `side` on a match is the maker's side, so a maker sell means a buyer lifted the offer: I invert it. Kraken's `side` is the taker's side, used as is. Binance.US gives `m`, "buyer is maker", so `m=true` means the seller was the aggressor. Getting this wrong flips every trade-flow signal built on the data, so each venue has a test on real captured messages for both directions.
+
+**Q: Why is your parser a pure function, and what does it do with a message it doesn't recognise?**
+Pure means the same message and receive timestamp always give the same records: no clock reads, no state. That's what lets a replay of the raw log reproduce live output byte for byte, and it makes parsers trivial to test. Anything stateful, like checking trade-ID gaps or building the Kraken book, happens after parsing. A message type it doesn't know comes back as an `unknown` control record with its type, so it's counted and logged, never silently dropped. Run over a full live hour, 3 million messages, there were zero unknowns and zero parse errors.

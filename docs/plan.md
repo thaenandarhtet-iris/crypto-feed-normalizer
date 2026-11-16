@@ -96,10 +96,10 @@ Pulls the connector and raw log forward from Phases 2-3.
 - **CHECKPOINT 1.5:** capture running, `make status` output, 3 interview Q&As
 
 ### Phase 2: Models and parsers (~3 h)
-- [ ] `models.py`: Trade, BBO, BookLevel, Anomaly, Control dataclasses and Arrow schemas (UTC ns int64; Decimal parse then float64; `price_raw` kept)
-- [ ] Pure `parse(raw, recv_ts)` for coinbase, kraken (trade, BBO, book), binanceus
-- [ ] `venues/__init__.py`: plain dict of venue name to module
-- [ ] Fixture tests: trades, BBO, heartbeats, acks, at least one unknown message per venue; Coinbase maker-side inversion test
+- [x] `models.py`: Trade, BBO, BookLevel, Anomaly, Control dataclasses and Arrow schemas (UTC ns int64; Decimal parse then float64; `price_raw` kept)
+- [x] Pure `parse(raw, recv_ts)` for coinbase, kraken (trade, BBO, book), binanceus
+- [x] `venues/__init__.py`: plain dict of venue name to module
+- [x] Fixture tests: trades, BBO, heartbeats, acks, at least one unknown message per venue; Coinbase maker-side inversion test
 - **CHECKPOINT 2:** 3 interview Q&As
 
 ### Phase 3: Quality, L2 book, writer, metrics (~6 h)
