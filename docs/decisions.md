@@ -233,3 +233,9 @@ Consequences for the design:
 - All three venues stopped delivering at 06:58:10.8 UTC within 0.2 s of each other, and every connection then closed without a close frame (code None), so the cause was on the VM's network path, not an exchange.
 - Recorded as one `disconnect` per venue with exact gaps: Coinbase 7.09 s and Binance.US 7.04 s (dead connection noticed after about 5.7 s, reconnected about 1.3 s later), Kraken 29.49 s (noticed after 27.9 s, reconnected in 1.6 s). Kraken books rebuilt from fresh snapshots; 0 checksum mismatches since.
 - **Finding:** detection time, not reconnecting, made up most of each outage. Dead TCP is caught by websockets' keepalive pings (20 s interval, 20 s timeout) or the 30 s silence timeout, whichever fires first. Kraken and Coinbase send heartbeats every second (longest Phase 1 gap 1.36 s), so a 5 s silence timeout for them would have ended Kraken's outage after about 7 s instead of 29.5 s. Not changed mid-run, because a redeploy is itself a gap; candidate for the next planned restart. Binance.US keeps 120 s, since it has no heartbeat.
+
+## 2026-11-16: Silence timeout 30 s -> 5 s for Kraken and Coinbase
+- **Decision:** the shared `[reconnect] silence_timeout_s` is now 5 s; Binance.US keeps its 120 s override.
+- **Why:** the 06:58 outage showed detection, not reconnecting, was most of the gap. Both venues heartbeat every second and their longest Phase 1 gap was 1.36 s, so 5 s leaves more than 3x margin while cutting a Kraken-style outage from about 29.5 s to about 7 s.
+- **Cost:** one restart of the 7-day run to deploy it, recorded like any other restart: a `disconnect` with reason `shutdown`, then a new process (`connected attempt=0`). The 7-day end time is unchanged.
+- **CPU credits** on the B2as_v2, full pipeline, 06:30-08:30 UTC: rising about 35 per hour (550 to 620), so the pipeline runs under the VM's baseline and no resize is needed.
