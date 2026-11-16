@@ -49,6 +49,18 @@ def replay(
 
 
 @app.command()
+def report(
+    data: DataOpt = Path("data"),
+    since: Annotated[str, typer.Option(help="Window before the newest stats row: 24h, 7d")] = "24h",
+    out: Annotated[Path, typer.Option(help="Where the Markdown and PNGs go")] = Path("docs/report"),
+):
+    """Feed health report (Markdown and charts) over the last SINCE of a data root."""
+    from feednorm.report import build
+
+    typer.echo(f"wrote {build(data, out, since)}")
+
+
+@app.command()
 def status(data: DataOpt = Path("data")):
     """Latest stats row per venue, raw bytes captured today and disk use."""
     rows = read_latest_rows(data)
