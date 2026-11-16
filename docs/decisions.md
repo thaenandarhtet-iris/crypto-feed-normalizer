@@ -192,3 +192,13 @@ Consequences for the design:
 - 6,308,785 Kraken book updates rebuilt and checked against Kraken's CRC32: 6,308,785 matched, 0 mismatches, 0 unchecked, across 3 process restarts.
 - Coinbase 585,950 trades and 585,990 BBOs; Kraken 32,074 trades; Binance.US 3,608 trades and 217,917 BBOs.
 - Anomalies after tuning: 3 disconnects per venue (the setup restarts), 16 outlier trades; no trade-ID gaps, crossed books, ordering problems or clock skew.
+
+## 2026-11-16: Checkpoint 3 local run (1 hour, laptop on home Wi-Fi)
+- 02:59:53-04:01:52 UTC, git 606dc76, stopped with SIGINT. Exit clean: 189 Parquet files, 0 leftover `.tmp`, 0 warnings beyond the disabled health ping.
+- Rows: Kraken 3,426,528 book updates (3,426,528 checksums matched, 0 mismatched, 0 unchecked), 1,028,304 BBOs and 12,010 trades; Coinbase 78,372 trades and 78,382 BBOs; Binance.US 2,471 trades and 136,943 BBOs. 0 queue drops, 0 reconnects.
+- From the Parquet rows alone: 0 duplicate and 0 missing trade IDs on every venue, 0 crossed or locked BBOs. Anomalies: 1 disconnect per venue, the shutdown.
+- BTC-USD mids agreed across the three venues within a median 2.45 bps (max 4.61 bps) over 63 one-minute buckets.
+- Observed lag p50/p99 from home Wi-Fi: Coinbase trade 24.6/160.8 ms, Kraken trade 80.5/267.0 ms and BBO 70.2/237.1 ms, Binance.US trade 85.8/177.4 ms. Not comparable to the VM numbers. The laptop's NTP offset moved from -1.8 to -37.2 ms during the hour, a live example of why the offset is logged.
+- About 10% of one laptop core and 105 MB RSS at about 1,070 msgs/s.
+- Disk for the hour: raw zstd 98.8 MB, book Parquet 70.7 MB, BBO 19.7 MB, trades 2.4 MB.
+- Replaying the hour's raw log through the same pipeline reproduced all four tables (4.76M rows) exactly, compared by row count and an order-independent hash of every row. Phase 4 turns this into the determinism benchmark.

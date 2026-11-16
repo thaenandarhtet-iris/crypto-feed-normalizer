@@ -110,7 +110,7 @@ Pulls the connector and raw log forward from Phases 2-3.
 - [x] Bounded queue: when full, count the drop and emit `queue_drop`; never block the read loop indefinitely
 - [x] Graceful SIGINT/SIGTERM flush, tested
 - [x] `metrics.py`: msgs/sec per venue, lag p50/p95/p99, queue depth, reconnects, drops, checksum results
-- [ ] 1-hour local run; DuckDB sanity summary
+- [x] 1-hour local run; DuckDB sanity summary
 - **CHECKPOINT 3:** DuckDB summary of the 1-hour run, 3 interview Q&As
 
 ### Phase 3.5: Full pipeline goes live (~0.5 h)
