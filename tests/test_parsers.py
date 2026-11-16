@@ -206,3 +206,18 @@ def test_binanceus_symbols():
     assert binanceus.canonical_symbol("dogeusd") == "DOGE-USD"
     with pytest.raises(ValueError):
         binanceus.canonical_symbol("BTCEUR")
+
+
+def test_kraken_resync_is_unsubscribe_then_subscribe_for_one_pair():
+    cfg = {"bbo_channel": "book", "book_depth": 10}
+    unsub, sub = kraken.resync_messages(cfg, "ETH-USD")
+    assert (unsub["method"], sub["method"]) == ("unsubscribe", "subscribe")
+    assert (
+        unsub["params"] == sub["params"] == {"channel": "book", "symbol": ["ETH/USD"], "depth": 10}
+    )
+    ack = {
+        "method": "unsubscribe",
+        "success": True,
+        "result": {"channel": "book", "symbol": "ETH/USD", "depth": 10},
+    }
+    assert kraken.parse(ack, 1)[0].kind == "unsubscribed"

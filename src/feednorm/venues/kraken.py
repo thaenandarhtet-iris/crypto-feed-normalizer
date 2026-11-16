@@ -36,6 +36,16 @@ def subscribe_messages(venue_cfg: dict, symbols: list[str]) -> list[dict]:
     ]
 
 
+def resync_messages(venue_cfg: dict, symbol: str) -> list[dict]:
+    """Unsubscribe and resubscribe one pair's book; Kraken answers with a fresh snapshot."""
+    params = {
+        "channel": venue_cfg["bbo_channel"],
+        "symbol": [venue_symbol(symbol)],
+        "depth": venue_cfg["book_depth"],
+    }
+    return [{"method": "unsubscribe", "params": params}, {"method": "subscribe", "params": params}]
+
+
 def canonical_symbol(pair: str) -> str:
     return pair.replace("/", "-")
 
@@ -108,14 +118,14 @@ def parse(m: dict, recv_ts: int) -> list[Trade | BookUpdate | Control]:
         return [Control(VENUE, recv_ts, "status", None, {"data": m["data"]})]
     if channel == "instrument":
         return [_instrument(m, recv_ts)]
-    if m.get("method") == "subscribe":
+    if m.get("method") in ("subscribe", "unsubscribe"):
         if m.get("success"):
             result = m.get("result", {})
             return [
                 Control(
                     VENUE,
                     recv_ts,
-                    "subscribed",
+                    "subscribed" if m["method"] == "subscribe" else "unsubscribed",
                     _symbol_or_none(result.get("symbol")),
                     {"channel": result.get("channel")},
                 )
