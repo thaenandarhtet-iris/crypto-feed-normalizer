@@ -51,14 +51,16 @@ bench-crash:
 	uv run python bench/bench_crash.py $(CRASH_DATA) --runs 20
 
 # LIVE_DATA is the data root pulled from the VM (make pull-data).
-LIVE_DATA ?= data/vm
-SINCE ?= 24h
+LIVE_DATA ?= data/final
+SINCE ?= 7d
+# The planned 7-day window; the service ran past it until the disk filled.
+UNTIL ?= 2026-11-23T05:03:35
 
 report:
-	uv run feednorm report --data $(LIVE_DATA) --since $(SINCE)
+	uv run feednorm report --data $(LIVE_DATA) --since $(SINCE) --until $(UNTIL)
 
 bench-live:
-	uv run python bench/bench_live_run.py $(LIVE_DATA)
+	uv run python bench/bench_live_run.py $(LIVE_DATA) --until $(UNTIL)
 
 readme:
 	uv run python bench/render_readme.py

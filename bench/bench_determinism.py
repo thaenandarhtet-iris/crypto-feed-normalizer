@@ -1,6 +1,9 @@
 """Live output versus replay output, partition by partition.
 
-Usage: uv run python bench/bench_determinism.py LIVE_ROOT REPLAY_ROOT
+Usage: uv run python bench/bench_determinism.py LIVE_ROOT REPLAY_ROOT [--day YYYY-MM-DD]
+
+With --day, only that UTC day's partitions are compared. The replay must still start at the
+live process start before it, because the Kraken books and quality state are rebuilt from there.
 
 Each (table, venue, symbol, hour) partition is compared by row count and by a content hash of
 its rows in a stable order (sorted by row hash, so file layout and write order don't matter).
@@ -9,7 +12,8 @@ earlier processes (or the capture-only stage) into rows that the live run never 
 `queue_drop` is excluded, since it is the one anomaly that only the live run can produce.
 """
 
-import sys
+import argparse
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -49,7 +53,7 @@ def partition_hashes(root: Path, table: str, since: dict[str, int]) -> dict[tupl
     return {(table, v, s, h): (n, d) for v, s, h, n, d in rows}
 
 
-def main(live: Path, replay: Path) -> None:
+def main(live: Path, replay: Path, day: str | None = None) -> None:
     since = {}
     for venue in ("coinbase", "kraken", "binanceus"):
         first = duckdb.sql(
@@ -59,9 +63,12 @@ def main(live: Path, replay: Path) -> None:
         if first is not None:
             since[venue] = process_start(live, venue, first)
     live_hours = {k[3] for t in TABLES for k in partition_hashes(live, t, since)}
+    if day:
+        first = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp()) // 3600
+        live_hours &= set(range(first, first + 24))
     report = {"tables": {}, "mismatches": []}
     for table in TABLES:
-        a = partition_hashes(live, table, since)
+        a = {k: v for k, v in partition_hashes(live, table, since).items() if k[3] in live_hours}
         b = {k: v for k, v in partition_hashes(replay, table, since).items() if k[3] in live_hours}
         keys = sorted(set(a) | set(b), key=str)
         bad = [k for k in keys if a.get(k) != b.get(k)]
@@ -80,6 +87,7 @@ def main(live: Path, replay: Path) -> None:
         "replay_root": str(replay),
         "compared_from_ns": since,
         "hours": sorted(live_hours),
+        "day": day,
         "rows_compared": total,
         "identical": not report["mismatches"],
     }
@@ -93,4 +101,9 @@ def main(live: Path, replay: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("live", type=Path)
+    ap.add_argument("replay", type=Path)
+    ap.add_argument("--day", help="Compare only this UTC day, YYYY-MM-DD")
+    args = ap.parse_args()
+    main(args.live, args.replay, args.day)

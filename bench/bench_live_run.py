@@ -1,6 +1,9 @@
 """Summary of the live run, from the data root pulled off the VM.
 
-Usage: uv run python bench/bench_live_run.py DATA_ROOT
+Usage: uv run python bench/bench_live_run.py DATA_ROOT [--until 2026-11-23T05:03:35]
+
+--until ends the run at a fixed UTC time, so a planned window is reported even when the
+service kept running past it.
 
 The run is everything the full pipeline produced: it starts at the first stats row that has
 pipeline fields (the capture-only stage before it wrote raw logs but no tables) and ends at the
@@ -8,6 +11,7 @@ last stats row. Counts of socket messages, drops and checksums come from the sta
 counts, lag and anomalies come from the Parquet tables, so the two sources check each other.
 """
 
+import argparse
 import sys
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
@@ -154,8 +158,11 @@ def from_tables(root: Path, start: int, end: int) -> dict:
     return result
 
 
-def main(root: Path) -> None:
+def main(root: Path, until: str | None = None) -> None:
     rows = stats_rows(root)
+    if until:
+        cutoff = int(datetime.fromisoformat(until).replace(tzinfo=UTC).timestamp() * 1e9)
+        rows = [r for r in rows if r["ts"] <= cutoff]
     if not rows:
         sys.exit(f"no pipeline stats rows under {root}/stats")
     start = rows[0]["ts"] - int(rows[0]["interval_s"] * 1e9)
@@ -205,4 +212,8 @@ def main(root: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1].rstrip("/")))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root", type=Path)
+    ap.add_argument("--until", help="End of the run window, UTC, e.g. 2026-11-23T05:03:35")
+    args = ap.parse_args()
+    main(args.root, args.until)
