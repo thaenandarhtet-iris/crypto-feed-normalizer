@@ -95,7 +95,8 @@ def chart_lag(stats: list[dict], path: Path) -> None:
         ax.plot(x, [r["lag_ms"]["trade"]["p99"] for r in rows], color="#bbbbbb", linewidth=0.8)
         ax.plot(x, [r["lag_ms"]["trade"]["p50"] for r in rows], color=COLORS[venue], linewidth=1.2)
         ax.set_ylabel(venue, fontsize=9, color=INK)
-        ax.set_ylim(bottom=0)
+        # Log scale: one 17 s spike on a linear axis flattens a typical p50 of ~60 ms to a line.
+        ax.set_yscale("log")
     axes[0].legend(["p99", "p50"], loc="upper right", fontsize=8, frameon=False, ncols=2)
     _save(fig, path)
 

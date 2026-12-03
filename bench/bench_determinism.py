@@ -35,10 +35,14 @@ def process_start(raw_root: Path, venue: str, first_live_ts: int) -> int:
     return start
 
 
-def partition_hashes(root: Path, table: str, since: dict[str, int]) -> dict[tuple, tuple]:
+def partition_hashes(
+    root: Path, table: str, since: dict[str, int], day: str | None = None
+) -> dict[tuple, tuple]:
     _, ts, by_symbol = TABLES[table]
-    files = f"{root}/{table}/**/*.parquet"
-    if not list(Path(root, table).rglob("*.parquet")):
+    # Reading only the day's directories keeps a week of live data (700M rows) out of memory.
+    pattern = f"date={day}/hour=*/*.parquet" if day else "*.parquet"
+    files = f"{root}/{table}/**/{pattern}"
+    if not list(Path(root, table).rglob(pattern)):
         return {}
     symbol = "symbol" if by_symbol else "''"
     since_case = " ".join(f"when '{v}' then {t}" for v, t in since.items())
@@ -62,14 +66,17 @@ def main(live: Path, replay: Path, day: str | None = None) -> None:
         ).fetchall()[0][0]
         if first is not None:
             since[venue] = process_start(live, venue, first)
-    live_hours = {k[3] for t in TABLES for k in partition_hashes(live, t, since)}
+    # Hashed once per table: on a full day each pass reads tens of millions of rows.
+    live_parts = {t: partition_hashes(live, t, since, day) for t in TABLES}
+    live_hours = {k[3] for parts in live_parts.values() for k in parts}
     if day:
         first = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp()) // 3600
         live_hours &= set(range(first, first + 24))
     report = {"tables": {}, "mismatches": []}
     for table in TABLES:
-        a = {k: v for k, v in partition_hashes(live, table, since).items() if k[3] in live_hours}
-        b = {k: v for k, v in partition_hashes(replay, table, since).items() if k[3] in live_hours}
+        a = {k: v for k, v in live_parts[table].items() if k[3] in live_hours}
+        b = partition_hashes(replay, table, since, day)
+        b = {k: v for k, v in b.items() if k[3] in live_hours}
         keys = sorted(set(a) | set(b), key=str)
         bad = [k for k in keys if a.get(k) != b.get(k)]
         report["tables"][table] = {
