@@ -1,0 +1,74 @@
+{
+  "bench": "determinism",
+  "compared_from_ns": {
+    "binanceus": 1794805415645839407,
+    "coinbase": 1794805415729698762,
+    "kraken": 1794805415546475429
+  },
+  "day": "2026-11-17",
+  "git": "8256185",
+  "hours": [
+    498576,
+    498577,
+    498578,
+    498579,
+    498580,
+    498581,
+    498582,
+    498583,
+    498584,
+    498585,
+    498586,
+    498587,
+    498588,
+    498589,
+    498590,
+    498591,
+    498592,
+    498593,
+    498594,
+    498595,
+    498596,
+    498597,
+    498598,
+    498599
+  ],
+  "identical": true,
+  "live_root": "data/final",
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "mismatches": [],
+  "replay_root": "data/replay-day",
+  "rows_compared": 98367125,
+  "run_at": "2026-12-03T13:53:15+00:00",
+  "tables": {
+    "anomalies": {
+      "mismatched_partitions": 0,
+      "partitions": 14,
+      "rows_live": 49,
+      "rows_replay": 49
+    },
+    "bbo": {
+      "mismatched_partitions": 0,
+      "partitions": 720,
+      "rows_live": 25729189,
+      "rows_replay": 25729189
+    },
+    "book": {
+      "mismatched_partitions": 0,
+      "partitions": 240,
+      "rows_live": 69521075,
+      "rows_replay": 69521075
+    },
+    "trades": {
+      "mismatched_partitions": 0,
+      "partitions": 692,
+      "rows_live": 3116812,
+      "rows_replay": 3116812
+    }
+  }
+}

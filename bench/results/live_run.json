@@ -1,169 +1,188 @@
 {
   "bench": "live_run",
-  "complete": false,
-  "data_root": "data/vm",
-  "days": 0.15,
-  "end": "2026-11-16T08:35:19+00:00",
-  "git": "d805249-dirty",
+  "complete": true,
+  "data_root": "data/final",
+  "days": 7.0,
+  "end": "2026-11-23T05:03:05+00:00",
+  "git": "8256185",
   "git_shas": [
     "611e311",
     "6c5264b"
   ],
   "host": "Azure Standard_B2as_v2 (2 vCPU, 8 GiB), West US 2, Docker",
-  "hours": 3.53,
+  "hours": 167.99,
   "machine": {
     "cpu": "Apple M4",
     "cpus": 10,
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "python": "3.12.16"
   },
-  "max_disk_used_pct": 10.6,
-  "messages": 11170449,
-  "msgs_per_s": 879.3,
+  "max_disk_used_pct": 59.2,
+  "messages": 569317991,
+  "msgs_per_s": 941.4,
   "ntp_offset_ms": {
-    "max": 0.281,
-    "median": 0.006,
-    "min": -0.909,
-    "samples": 5
+    "max": 1.706,
+    "median": 0.138,
+    "min": -1.393,
+    "samples": 164
   },
-  "peak_minute_msgs_per_s": 1587.6,
+  "peak_minute_msgs_per_s": 3465.7,
   "queue_drops": 0,
-  "rows_normalized": 13477827,
-  "run_at": "2026-11-16T08:37:31+00:00",
+  "rows_normalized": 700154040,
+  "run_at": "2026-12-03T13:52:59+00:00",
   "start": "2026-11-16T05:03:35+00:00",
   "unreported_drops": 0,
   "venues": {
     "binanceus": {
       "anomalies": {
         "disconnect": {
-          "n": 2,
-          "per_24h": 13.6
+          "n": 6,
+          "per_24h": 0.86
         },
         "outlier_trade": {
-          "n": 2,
-          "per_24h": 13.6
+          "n": 336,
+          "per_24h": 48.0
+        },
+        "stale_quote": {
+          "n": 4,
+          "per_24h": 0.57
         }
       },
-      "bytes": 67490783,
+      "bytes": 4340266860,
       "checksum": {},
       "disconnects": {
-        "recovery_s_max": 7.04,
-        "recovery_s_p50": 7.04,
-        "recovery_s_p95": 7.04,
+        "recovery_s_max": 8.93,
+        "recovery_s_p50": 7.97,
+        "recovery_s_p95": 8.93,
+        "restart_gap_s": 5.03,
         "restarts": 1,
-        "unplanned": 1,
-        "unplanned_gap_s": 7.04
+        "unplanned": 5,
+        "unplanned_gap_s": 33.95
       },
       "lag_ms": {
         "trade": {
-          "n": 23804,
-          "p50": 51.2,
-          "p95": 58.0,
-          "p99": 233.3
+          "n": 933886,
+          "p50": 52.0,
+          "p95": 61.0,
+          "p99": 95.9
         }
       },
-      "max_queue_depth": 171,
-      "messages": 478997,
-      "msgs_per_s": 37.7,
-      "peak_minute_msgs_per_s": 93.9,
+      "max_queue_depth": 2370,
+      "messages": 30837235,
+      "msgs_per_s": 51.0,
+      "peak_minute_msgs_per_s": 475.4,
       "processes": 2,
       "queue_drops": 0,
       "rows": {
-        "bbo": 444014,
-        "trades": 23804
+        "bbo": 29903342,
+        "trades": 933886
       }
     },
     "coinbase": {
       "anomalies": {
         "disconnect": {
-          "n": 2,
-          "per_24h": 13.6
+          "n": 16,
+          "per_24h": 2.29
         }
       },
-      "bytes": 198388480,
+      "bytes": 13002567715,
       "checksum": {},
       "disconnects": {
-        "recovery_s_max": 7.09,
-        "recovery_s_p50": 7.09,
-        "recovery_s_p95": 7.09,
+        "recovery_s_max": 8.42,
+        "recovery_s_p50": 1.55,
+        "recovery_s_p95": 8.42,
+        "restart_gap_s": 4.57,
         "restarts": 1,
-        "unplanned": 1,
-        "unplanned_gap_s": 7.09
+        "unplanned": 15,
+        "unplanned_gap_s": 36.1
       },
       "lag_ms": {
         "bbo": {
-          "n": 258952,
-          "p50": 56.0,
-          "p95": 187.2,
-          "p99": 362.0
+          "n": 17743545,
+          "p50": 58.4,
+          "p95": 175.5,
+          "p99": 326.9
         },
         "trade": {
-          "n": 258932,
-          "p50": 55.9,
-          "p95": 186.9,
-          "p99": 361.6
+          "n": 17743379,
+          "p50": 58.4,
+          "p95": 175.4,
+          "p99": 326.7
         }
       },
-      "max_queue_depth": 171,
-      "messages": 656267,
-      "msgs_per_s": 51.7,
-      "peak_minute_msgs_per_s": 105.2,
+      "max_queue_depth": 2370,
+      "messages": 41534391,
+      "msgs_per_s": 68.7,
+      "peak_minute_msgs_per_s": 728.7,
       "processes": 2,
       "queue_drops": 0,
       "rows": {
-        "bbo": 258952,
-        "trades": 258932
+        "bbo": 17743545,
+        "trades": 17743379
       }
     },
     "kraken": {
       "anomalies": {
         "disconnect": {
-          "n": 3,
-          "per_24h": 20.4
+          "n": 36,
+          "per_24h": 5.14
+        },
+        "outlier_trade": {
+          "n": 1,
+          "per_24h": 0.14
+        },
+        "stale_quote": {
+          "n": 33,
+          "per_24h": 4.71
+        },
+        "trade_id_gap": {
+          "n": 7,
+          "per_24h": 1.0
         }
       },
-      "bytes": 1959736725,
+      "bytes": 96724669972,
       "checksum": {
-        "ok": 9997111
+        "ok": 494779510
       },
       "disconnects": {
         "recovery_s_max": 29.49,
-        "recovery_s_p50": 0.83,
-        "recovery_s_p95": 29.49,
+        "recovery_s_p50": 1.19,
+        "recovery_s_p95": 8.15,
+        "restart_gap_s": 4.74,
         "restarts": 1,
-        "unplanned": 2,
-        "unplanned_gap_s": 30.32
+        "unplanned": 35,
+        "unplanned_gap_s": 91.69
       },
       "lag_ms": {
         "bbo": {
-          "n": 2728244,
-          "p50": 83.8,
-          "p95": 160.8,
-          "p99": 336.9
+          "n": 136531674,
+          "p50": 92.9,
+          "p95": 213.1,
+          "p99": 472.8
         },
         "book": {
-          "n": 9722601,
-          "p50": 84.7,
-          "p95": 164.7,
-          "p99": 344.2
+          "n": 494779510,
+          "p50": 92.3,
+          "p95": 209.3,
+          "p99": 454.0
         },
         "trade": {
-          "n": 41280,
-          "p50": 89.3,
-          "p95": 175.8,
-          "p99": 371.7
+          "n": 2518704,
+          "p50": 95.9,
+          "p95": 252.5,
+          "p99": 707.6
         }
       },
-      "max_queue_depth": 171,
-      "messages": 10035185,
-      "msgs_per_s": 789.9,
-      "peak_minute_msgs_per_s": 1414.2,
+      "max_queue_depth": 2370,
+      "messages": 496946365,
+      "msgs_per_s": 821.7,
+      "peak_minute_msgs_per_s": 2652.8,
       "processes": 2,
       "queue_drops": 0,
       "rows": {
-        "bbo": 2728244,
-        "book": 9722601,
-        "trades": 41280
+        "bbo": 136531674,
+        "book": 494779510,
+        "trades": 2518704
       }
     }
   }

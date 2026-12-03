@@ -74,10 +74,10 @@ I measured before touching anything. The throughput benchmark breaks time down b
 ## Phase 5: Live run, report and README
 
 **Q: Why do you call it "observed lag" and not latency?**
-It's my receive time minus the exchange's timestamp, and those are two clocks. Any offset between them is inside the number. I measure the VM's offset against NTP every hour and report it as an error bar (under 1 ms so far); the exchange's own clock error I can't measure, so I don't claim latency.
+It's my receive time minus the exchange's timestamp, and those are two clocks. Any offset between them is inside the number. I measure the VM's offset against NTP every hour and report it as an error bar (-1.4 to 1.7 ms over the week, against lags of 50 to 700 ms); the exchange's own clock error I can't measure, so I don't claim latency.
 
 **Q: How do you know nothing was lost between the socket and the Parquet files?**
 Three checks that don't depend on each other. The writer counts every row it drops and each drop becomes a `queue_drop` anomaly, and the benchmark compares the two totals. Stats rows count socket messages and Parquet holds the rows, from separate code paths. And a replay of the raw log must rebuild the live tables exactly, so a row missing from live would show up as a mismatch.
 
 **Q: Your first outage lasted 29.5 s on Kraken and 7 s elsewhere. Why, and what did you change?**
-The reconnect itself took under 2 s on every venue. The rest was detection: Kraken's dead connection was only noticed by a 30 s silence timeout. Kraken and Coinbase heartbeat every second and the longest normal gap I measured was 1.36 s, so I cut the timeout to 5 s. I kept Binance.US at 120 s because it has no heartbeat and quiet gaps there are normal.
+The reconnect itself took under 2 s on every venue. The rest was detection: Kraken's dead connection was only noticed by a 30 s silence timeout. Kraken and Coinbase heartbeat every second and the longest normal gap I measured was 1.36 s, so I cut the timeout to 5 s. I kept Binance.US at 120 s because it has no heartbeat and quiet gaps there are normal. Over the next 7 days no reconnect took longer than 8.9 s.

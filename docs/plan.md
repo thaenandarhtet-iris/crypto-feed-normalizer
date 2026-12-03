@@ -130,13 +130,13 @@ Pulls the connector and raw log forward from Phases 2-3.
 ### Phase 5: Results, report, README (~3 h on the first 48 h, re-render after 7 days)
 - [x] Pull data back from the VM
 - [x] `bench_live_run.py`: duration, messages per venue, sustained msgs/sec, lag p50/p95/p99, NTP offset range, reconnects and recovery time, anomalies per 24 h, drops, checksum totals
-- [ ] Determinism on one full live day (first full UTC day is 2026-11-17; run on or after 2026-11-18)
+- [x] Determinism on one full live day (2026-11-17: 98,367,125 rows identical)
 - [x] `feednorm report --since 24h`: messages/min per venue, lag percentiles over time, anomalies timeline, BTC-USD cross-venue mid comparison
 - [x] `render_readme.py` fills the benchmark block; README written per SPEC section 11, plus the L2 checksum section and the clock-offset error bar
-- [ ] Bullets 1-3 filled from the results JSON (the renderer prints them; a draft until the run passes 48 h on 2026-11-18 05:03 UTC)
+- [x] Bullets 1-3 filled from the results JSON (printed by the renderer, in the Checkpoint 5 summary)
 - [ ] Add the project to the profile README
 - **CHECKPOINT 5:** filled bullets, 3 interview Q&As
-- [ ] Nov 27: after 7 days, re-run `bench_live_run.py`, report and `render_readme.py`; refresh the bullets
+- [x] After 7 days, re-run `bench_live_run.py`, report and `render_readme.py`; refresh the bullets (done 2026-12-03 over the fixed 7-day window)
 
 ## Cut order if time slips
 

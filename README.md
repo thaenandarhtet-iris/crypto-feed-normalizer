@@ -7,31 +7,31 @@ A market data feed normalizer for three crypto exchanges. It connects to the pub
 Every number in this section is written by `bench/render_readme.py` from the JSON files in `bench/results/`. Each file records the commit and the machine that produced it.
 
 <!-- BENCH:START -->
-### Live run (DRAFT: run still in progress, under 48 h)
+### Live run
 
-2026-11-16T05:03 to 2026-11-16T08:35 UTC, 3.53 h (0.15 days) on Azure Standard_B2as_v2 (2 vCPU, 8 GiB), West US 2, Docker; code at git 611e311, 6c5264b.
+2026-11-16T05:03 to 2026-11-23T05:03 UTC, 167.99 h (7 days) on Azure Standard_B2as_v2 (2 vCPU, 8 GiB), West US 2, Docker; code at git 611e311, 6c5264b.
 
 | Metric | Result |
 |---|---|
-| Messages received | 11,170,449 |
-| Rows normalized (trades, BBO, book) | 13,477,827 |
-| Sustained / peak-minute rate | 879 / 1,588 msgs/s |
+| Messages received | 569,317,991 |
+| Rows normalized (trades, BBO, book) | 700,154,040 |
+| Sustained / peak-minute rate | 941 / 3,466 msgs/s |
 | Rows dropped by the writer queue | 0 (0 unreported) |
 | Planned restarts (deploys), each recorded as a disconnect | 1 |
-| Kraken book updates checked against the exchange CRC32 | 9,997,111 matched, 0 mismatched |
-| VM clock offset vs NTP (error bar on lag) | -0.909 to 0.281 ms |
+| Kraken book updates checked against the exchange CRC32 | 494,779,510 matched, 0 mismatched |
+| VM clock offset vs NTP (error bar on lag) | -1.393 to 1.706 ms |
 
 | Venue | Messages | Msgs/s | Observed trade lag p50 / p95 / p99, ms | Unplanned disconnects (recovery p50 / p95) | Other anomalies per 24 h |
 |---|---|---|---|---|---|
-| Coinbase | 656,267 | 51.7 | 55.9 / 186.9 / 361.6 | 1 (7.09 / 7.09 s) | none |
-| Kraken | 10,035,185 | 789.9 | 89.3 / 175.8 / 371.7 | 2 (0.83 / 29.49 s) | none |
-| Binance.US | 478,997 | 37.7 | 51.2 / 58 / 233.3 | 1 (7.04 / 7.04 s) | outlier_trade 13.6 |
+| Coinbase | 41,534,391 | 68.7 | 58.4 / 175.4 / 326.7 | 15 (1.55 / 8.42 s) | none |
+| Kraken | 496,946,365 | 821.7 | 95.9 / 252.5 / 707.6 | 35 (1.19 / 8.15 s) | outlier_trade 0.14, stale_quote 4.71, trade_id_gap 1 |
+| Binance.US | 30,837,235 | 51 | 52 / 61 / 95.9 | 5 (7.97 / 8.93 s) | outlier_trade 48, stale_quote 0.57 |
 
 ### Replay and benchmarks (Apple M4, git 66457e6)
 
 | Benchmark | Result |
 |---|---|
-| Replay determinism | identical: 4,164,456 rows in 69 partitions, 1 h of live output |
+| Replay determinism | identical: 98,367,125 rows in 1,666 partitions, 24 h of live output (2026-11-17, git 8256185) |
 | Replay throughput, full pipeline with Parquet writes | 114,734 msgs/s (median of 5) |
 | Per message: read / decode / parse / book and quality / write | 0.68 / 0.34 / 1.6 / 4.54 / 2.23 us |
 | orjson vs stdlib json decode | 3.03x faster |
@@ -107,7 +107,9 @@ The fault-injection benchmark tests these on real data: it damages recorded mess
 Real examples from the live run:
 
 - **Outlier trade.** Binance.US AVAX-USD printed at 7.139 against a mid of 7.2155, 1.06% away, on 2026-11-16 06:11:03 UTC. The book there is thin and the print is real.
-- **Disconnect.** At 06:58:10 UTC on 2026-11-16 all three connections died within 0.2 s of each other with no close frame, which points at the VM's network path. Coinbase and Binance.US were back in 7 s. Kraken took 29.5 s, and 27.9 s of that was waiting for a 30 s silence timeout. The timeout is now 5 s.
+- **Disconnect.** At 06:58:10 UTC on 2026-11-16 all three connections died within 0.2 s of each other with no close frame, which points at the VM's network path. Coinbase and Binance.US were back in 7 s. Kraken took 29.5 s, and 27.9 s of that was waiting for a 30 s silence timeout. The timeout is now 5 s; over the rest of the week Kraken's slowest reconnect was 8.1 s.
+- **Frozen books, live connection.** From 08:01 UTC on 2026-11-17 every Kraken pair's best bid and offer stopped changing for 5 to 7 minutes while the socket stayed up, and only `stale_quote` caught it (10 pairs at once). For six minutes Kraken sent one message a second, its heartbeat, and nothing else. The heartbeat is why the 5 s silence timeout didn't fire: the connection was healthy, the data wasn't.
+- **Trades the feed never sent.** At 15:45:15 UTC on 2026-11-17, just after BTC, ETH and SOL quotes froze for about 30 s, Kraken's trade IDs skipped ahead on 7 pairs at once: 101 trades missing (62 on BTC-USD) with no disconnect on our side. The live feed has no way to resend them; the `trade_id_gap` rows record exactly which IDs are missing.
 
 ## Observed lag is not latency
 

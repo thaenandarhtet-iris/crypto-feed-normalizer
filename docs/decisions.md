@@ -251,3 +251,22 @@ Consequences for the design:
 - **Charts:** one panel per venue with its own scale where rates differ 20x; never two scales on one axis. Venue colours are fixed (Okabe-Ito, distinct under colour-blindness).
 - **Finding:** in the first 3.5 h the Binance.US BTC-USD mid sat about 2 bps above Coinbase and Kraken (1-minute medians), consistently, not as noise. To check on the full run.
 - **Resume bullets** are printed by `render_readme.py`, not stored in the repo.
+
+## 2026-12-02: The run outlived its disk, and the reported window
+- **What happened:** the service was meant to run 7 days and kept going. It filled the VM's disk on 2026-11-29 at 12:31 UTC, about 13 days in, and from then on crash-looped on `OSError: [Errno 28] No space left` when appending a stats row. Stopped with `docker compose stop` on 2026-12-02; nothing on the VM was deleted.
+- **The projection was right, the plan wasn't:** disk use at the 7-day mark was 59.2% (the Phase 3 estimate was about 67%). Nothing stopped the run at 7 days, and raw logs plus Parquet grow about 4 to 5 GB a day.
+- **Lessons:** a long run needs an end (a stop time in the service, or a retention job that deletes old raw hours once they are replayed and checked), not just a disk alert. Restart-on-failure turns a full disk into a crash loop rather than a clean stop.
+- **Decision:** report the planned window, 2026-11-16 05:03:35 to 2026-11-23 05:03:35 UTC (167.99 h), via `--until` on `bench_live_run.py` and `feednorm report`. Same code version throughout (one planned restart at 08:29 on day 1), and it's the window the plan committed to before seeing the data. The later days are left out rather than cherry-picked in or out.
+- **Pulled to the laptop:** Parquet tables and stats for Nov 16 to 23, raw logs for Nov 16 and 17 only (enough to replay the first full day). About 21 GB.
+
+## 2026-12-02: Phase 5 results, 7-day live run
+- **Volume:** 569,317,991 messages (941/s sustained, 3,466/s peak minute) normalized into 700,154,040 rows. Kraken's L2 book is 495M of those rows.
+- **Drops:** 0 rows dropped by the writer queue, 0 unreported. Disk peaked at 59.2%.
+- **Kraken checksums:** 494,779,510 book updates matched the exchange CRC32, 0 mismatches over the week.
+- **Observed trade lag p50 / p95 / p99:** Coinbase 58.4 / 175.4 / 326.7 ms, Kraken 95.9 / 252.5 / 707.6 ms, Binance.US 52 / 61 / 95.9 ms. VM NTP offset -1.393 to 1.706 ms over 164 samples, so the offset is noise next to these numbers.
+- **Disconnects** (unplanned; recovery p50 / p95 / max): Coinbase 15 (1.55 / 8.42 / 8.42 s), Kraken 35 (1.19 / 8.15 / 29.49 s), Binance.US 5 (7.97 / 8.93 / 8.93 s). All but 4 were the socket closing under us (exchange or network); the other 4 were our 5 s silence timeout. After the timeout change on day 1, no reconnect took longer than 8.9 s.
+- **Kraken froze, connection alive:** 2026-11-17 08:01 to about 08:08 UTC, all 10 Kraken pairs' quotes stopped changing for 5 to 7 minutes. Kraken kept sending its 1-per-second heartbeat and nothing else. No disconnect, so only `stale_quote` saw it. This is the case for having both checks.
+- **Kraken skipped trades:** 2026-11-17 15:45:15 UTC, trade IDs jumped on 7 pairs at once, 101 trades missing (62 on BTC-USD), 30 s after BTC/ETH/SOL quotes froze. No disconnect on our side. The live feed can't resend them; the anomaly rows name the exact IDs.
+- **Binance.US outliers:** 336 trades over 1% from the venue's own mid (48 a day), all of them on AVAX-USD, the thinnest book in the set. Real prints, not bad data; a per-symbol threshold would be the fix if they were noise for a user.
+- **Finding confirmed:** Binance.US's BTC-USD mid sat above the 3-venue median in 93% of minutes, by a median 1.75 bps (Coinbase -0.27, Kraken 0.0), over 10,071 minutes with quotes from all three.
+- **Report chart:** lag is on a log axis; one 17 s Kraken p99 spike made the p50 lines unreadable on a linear one.
