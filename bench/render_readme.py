@@ -117,8 +117,10 @@ def local_section(r: dict) -> list[str]:
         [
             "Replay determinism",
             f"{'identical' if det['identical'] else 'MISMATCH'}: {det['rows_compared']:,} rows in"
-            f" {sum(t['partitions'] for t in det['tables'].values())} partitions,"
-            f" {len(det['hours'])} h of live output",
+            f" {sum(t['partitions'] for t in det['tables'].values()):,} partitions,"
+            f" {len(det['hours'])} h of live output"
+            # The header names the throughput run's commit; say so when this one differs.
+            + (f" ({det['day']}, git {det['git']})" if det["git"] != thr["git"] else ""),
         ],
         [
             "Replay throughput, full pipeline with Parquet writes",
